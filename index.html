@@ -1,0 +1,2257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>Satkhira Government College - Zoology Live App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-800:#0a2e73; --navy-900:#061d4d; --navy-950:#041436;
+    --gold:#f59e0b; --gold-soft:#fbbf24;
+    --bg:#f3f6fb; --card:#ffffff; --ink:#1e293b; --ink-soft:#64748b;
+    --line:#e6ecf5; --blue:#2563eb; --blue-soft:#eff6ff;
+    --red:#dc2626; --green:#059669; --green-dark:#047857;
+    --shadow:0 4px 15px -2px rgba(10,46,115,.08),0 2px 6px -1px rgba(10,46,115,.05);
+    --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:'Inter','Hind Siliguri',system-ui,sans-serif;
+    background:#dbe5f3;color:var(--ink);
+    -webkit-tap-highlight-color:transparent;
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  input,select,textarea{font-family:inherit}
+  img{max-width:100%}
+
+  /* ---------- App shell: phone frame on desktop, full screen on phone ---------- */
+  .app-shell{
+    max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;
+    background:var(--bg);position:relative;overflow-x:hidden;
+    display:flex;flex-direction:column;
+  }
+  @media (min-width:520px){
+    body{padding:18px 0;display:flex;align-items:flex-start;justify-content:center}
+    .app-shell{min-height:860px;height:860px;border-radius:38px;overflow:hidden;
+      box-shadow:0 25px 50px -12px rgba(6,29,77,.4),0 0 0 8px #0f172a}
+  }
+
+  /* ---------- Splash ---------- */
+  #splash{position:absolute;inset:0;z-index:60;background:#fff;display:flex;flex-direction:column;overflow:hidden;transition:opacity .5s ease}
+  #splash.gone{opacity:0;pointer-events:none}
+  .splash-photo{position:absolute;inset:0 0 auto 0;height:56%;background:linear-gradient(180deg,#0a2e73,#1d4ed8 70%,#2563eb)}
+  .splash-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(125,184,240,.25),rgba(255,255,255,.55) 55%,#fff)}
+  .splash-body{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px 24px 0}
+  .crest{width:172px;height:172px;border-radius:50%;background:#fff;box-shadow:0 12px 30px rgba(6,29,77,.18);padding:6px;border:2px solid rgba(21,128,61,.25)}
+  .splash-title{font-size:35px;font-weight:900;color:var(--navy-800);line-height:1.08;letter-spacing:-.5px;margin:14px 0 10px}
+  .pill-zoology{background:var(--navy-800);color:#fff;font-weight:800;font-size:23px;padding:5px 42px;border-radius:999px;box-shadow:0 6px 14px rgba(10,46,115,.3);letter-spacing:.5px}
+  .live-row{display:flex;align-items:center;gap:12px;width:100%;max-width:280px;margin:10px 0 2px}
+  .live-row .rule{height:2px;flex:1;background:rgba(10,46,115,.65);border-radius:2px}
+  .live-row span{font-size:24px;font-weight:800;font-style:italic;color:var(--navy-800)}
+  .tagline{font-family:'Caveat',cursive;font-size:30px;font-weight:700;color:var(--navy-800)}
+  .swoosh{display:block;margin:-2px auto 0}
+  .splash-foot{position:relative;z-index:2;color:#fff;text-align:center;padding:52px 24px 20px}
+  .splash-foot .waves{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+  .spinner{width:34px;height:34px;margin:6px auto 6px;border:3.5px solid rgba(255,255,255,.25);border-top-color:#fff;border-left-color:#fff;border-radius:50%;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .splash-credit{display:flex;align-items:center;justify-content:center;gap:10px;border-top:1px solid rgba(255,255,255,.15);padding-top:12px;margin-top:14px;text-align:left}
+  .splash-credit .cap{font-size:26px}
+  .splash-credit small{display:block;font-size:11px;color:#bfdbfe;font-weight:500}
+  .splash-credit b{font-size:12.5px;font-style:italic}
+
+  /* ---------- Header ---------- */
+  header.topbar{background:var(--navy-800);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 14px rgba(6,29,77,.25);z-index:30;flex-shrink:0}
+  .brand{display:flex;align-items:center;gap:12px;cursor:pointer;min-width:0}
+  .brand .mini-crest{width:44px;height:44px;border-radius:50%;background:#fff;padding:2px;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+  .crest.app-logo{display:flex;align-items:center;justify-content:center;color:var(--navy-800);font-size:92px;font-weight:900}
+  .mini-crest.app-logo{display:flex;align-items:center;justify-content:center;color:var(--navy-800);font-size:24px;font-weight:900}
+  .brand .divider{width:1px;height:32px;background:rgba(255,255,255,.3)}
+  .brand h2{font-size:17px;font-weight:800;line-height:1.15;letter-spacing:-.2px;white-space:nowrap}
+  .brand p{color:var(--gold-soft);font-weight:700;font-style:italic;font-size:14px;line-height:1.15}
+  .bell-btn{position:relative;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .bell-btn:active{background:rgba(255,255,255,.12)}
+  .bell-btn svg{width:23px;height:23px;fill:#fff}
+  .bell-dot{position:absolute;top:9px;right:10px;min-width:18px;height:18px;padding:0 4px;background:var(--red);border:2px solid var(--navy-800);border-radius:999px;font-size:10px;font-weight:800;color:#fff;display:none;align-items:center;justify-content:center}
+  .bell-dot.show{display:flex}
+
+  /* ---------- Main scroll area ---------- */
+  main{flex:1;overflow-y:auto;padding:14px 16px 96px;scrollbar-width:none}
+  main::-webkit-scrollbar{display:none}
+  .view-enter{animation:slideUp .25s cubic-bezier(.16,1,.3,1)}
+  @keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @media (prefers-reduced-motion:reduce){.view-enter,.spinner{animation:none}}
+
+  /* ---------- Home ---------- */
+  .banner{position:relative;height:148px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:14px;background:linear-gradient(135deg,#0a2e73,#1d4ed8)}
+  .banner .shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(6,29,77,.92),rgba(10,46,115,.35) 55%,transparent)}
+  .banner .txt{position:absolute;left:16px;right:16px;bottom:12px;color:#fff}
+  .banner .txt .w1{font-family:'Caveat',cursive;font-size:24px;line-height:1;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+  .banner .txt .w2{font-family:'Caveat',cursive;font-size:33px;font-weight:700;line-height:1.1;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+  .online-strip{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 13px;box-shadow:var(--shadow);margin-bottom:14px;font-size:12.5px;font-weight:600;color:var(--ink-soft)}
+  .online-strip .dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex-shrink:0}
+  .online-strip.on .dot{background:var(--green);box-shadow:0 0 0 4px rgba(5,150,105,.15)}
+  .online-strip b{color:var(--ink)}
+  .grid9{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+  .tile{position:relative;background:var(--card);border:1px solid #eef2f8;border-radius:var(--radius);box-shadow:var(--shadow);aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 6px;transition:transform .12s ease,border-color .12s ease}
+  .tile:active{transform:scale(.95);border-color:#bfdbfe}
+  .tile .ic{height:46px;display:flex;align-items:center;justify-content:center}
+  .tile .ic svg{width:38px;height:38px}
+  .tile .lb{font-size:12.5px;font-weight:700;color:var(--ink);text-align:center;line-height:1.2}
+  .tile .bdg{position:absolute;top:-7px;right:-7px;background:var(--red);color:#fff;font-size:11.5px;font-weight:800;min-width:24px;height:24px;padding:0 5px;border-radius:999px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.2);display:none;align-items:center;justify-content:center}
+  .tile .bdg.show{display:flex}
+  .books-ic{display:flex;flex-direction:column;gap:2.5px;width:36px}
+  .books-ic i{display:block;height:10px;border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+  .books-ic i:nth-child(1){background:#ef4444;border-left:5px solid #b91c1c}
+  .books-ic i:nth-child(2){background:#10b981;border-left:5px solid #047857;margin-left:2px}
+  .books-ic i:nth-child(3){background:#2563eb;border-left:5px solid #1e40af}
+  .pdf-chip{background:var(--red);color:#fff;border-radius:9px;padding:6px 9px;font-weight:900;font-size:11px;letter-spacing:.5px;display:flex;flex-direction:column;align-items:center;line-height:1.1;box-shadow:0 2px 5px rgba(220,38,38,.35)}
+  .pdf-chip svg{width:17px;height:17px;fill:#fff;margin-bottom:1px}
+
+  .latest{background:#fff;border:1px solid #c7dbfc;border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;cursor:pointer;margin-bottom:14px}
+  .latest:active{transform:scale(.99)}
+  .latest .lh{background:#f2f7ff;padding:9px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #e3eeff}
+  .latest .lh .t{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;color:var(--navy-900)}
+  .latest .lh .t svg{width:17px;height:17px;fill:var(--blue);transform:rotate(-12deg)}
+  .latest .lh .va{font-size:12px;font-weight:700;color:var(--blue)}
+  .latest .lb2{padding:12px 14px;display:flex;gap:9px;align-items:flex-start}
+  .latest .pulse{width:8px;height:8px;border-radius:50%;background:var(--red);margin-top:6px;flex-shrink:0;animation:pulse 1.6s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.45)}70%{box-shadow:0 0 0 7px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+  .latest .nt{font-size:13px;font-weight:600;color:var(--ink);line-height:1.45}
+  .latest .nd{font-size:11.5px;color:var(--ink-soft);margin-top:4px;display:flex;align-items:center;gap:5px}
+
+  .import-card{background:#fff;border:1.5px dashed #b6c9e8;border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);margin-bottom:14px}
+  .import-card h3{font-size:13.5px;font-weight:800;color:var(--navy-900);display:flex;align-items:center;gap:8px}
+  .import-card h3 svg{width:17px;height:17px;fill:var(--blue)}
+  .import-card p{font-size:12px;color:var(--ink-soft);line-height:1.55;margin:6px 0 10px}
+  .file-pick{display:flex;align-items:center;gap:10px;background:var(--blue-soft);border:1px solid #dbeafe;border-radius:12px;padding:10px 12px}
+  .file-pick input[type=file]{flex:1;min-width:0;font-size:12.5px;color:var(--ink)}
+  .home-foot{text-align:center;padding:6px 10px 2px}
+  .home-foot .cap{font-size:22px}
+  .home-foot small{display:block;font-size:11px;color:var(--ink-soft);font-weight:500;margin-top:2px}
+  .home-foot b{font-size:12.5px;font-style:italic;color:var(--navy-800)}
+  .home-foot .dev-name{display:block;font-size:11px;font-style:italic;font-weight:700;color:var(--navy-800);text-decoration:none;margin-top:1px}
+  .home-foot .dev-name:active{opacity:.65}
+  .app-ver{font-size:10.5px;color:#94a3b8;margin-top:6px}
+
+  /* ---------- Sub pages ---------- */
+  .subhead{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:10px 12px;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid #eef2f8;margin-bottom:14px;gap:8px}
+  .subhead .lft{display:flex;align-items:center;gap:10px;min-width:0}
+  .back-btn{width:38px;height:38px;border-radius:12px;background:var(--blue-soft);color:var(--navy-800);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .back-btn svg{width:17px;height:17px;fill:var(--navy-800)}
+  .subhead h2{font-size:15.5px;font-weight:800;color:var(--navy-900);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .subhead .chip{font-size:11px;font-weight:800;background:#dbeafe;color:var(--navy-800);padding:5px 10px;border-radius:999px;white-space:nowrap}
+  .card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid #eef2f8;padding:15px;margin-bottom:12px}
+  .empty{background:#fff;border:1.5px dashed #cbd8ec;border-radius:var(--radius);padding:26px 18px;text-align:center;color:var(--ink-soft)}
+  .empty .eic{font-size:34px;margin-bottom:8px}
+  .empty h3{font-size:14.5px;font-weight:800;color:var(--navy-900);margin-bottom:5px}
+  .empty p{font-size:12.5px;line-height:1.6}
+  .cat-chip{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;background:var(--blue-soft);color:#1d4ed8;padding:3px 9px;border-radius:999px}
+  .date-txt{font-size:11.5px;color:#94a3b8;font-weight:600}
+  .notice-card h3{font-size:14px;font-weight:800;color:var(--navy-900);line-height:1.4;margin:7px 0 5px}
+  .notice-card p{font-size:12.5px;color:#475569;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+  .notice-card .toprow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .new-tag{font-size:10px;font-weight:900;background:var(--red);color:#fff;padding:2.5px 8px;border-radius:999px;letter-spacing:.5px}
+
+  .day-pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;scrollbar-width:none}
+  .day-pills::-webkit-scrollbar{display:none}
+  .day-pill{padding:9px 16px;border-radius:12px;font-size:12.5px;font-weight:800;background:#fff;color:#475569;border:1px solid var(--line);white-space:nowrap;flex-shrink:0}
+  .day-pill.on{background:var(--navy-800);color:#fff;border-color:var(--navy-800);box-shadow:0 4px 10px rgba(10,46,115,.3)}
+  .routine-card{background:#fff;border-radius:14px;box-shadow:var(--shadow);border-left:4px solid var(--blue);padding:13px 14px;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px}
+  .routine-card .tm{display:inline-block;font-size:11px;font-weight:800;color:var(--blue);background:var(--blue-soft);padding:3px 8px;border-radius:7px}
+  .routine-card h4{font-size:13.5px;font-weight:800;color:var(--ink);margin-top:6px;line-height:1.35}
+  .routine-card p{font-size:12px;color:var(--ink-soft);margin-top:3px}
+  .routine-card .room{align-self:flex-start;background:#f1f5f9;color:#334155;font-size:11.5px;font-weight:800;padding:5px 9px;border-radius:9px;white-space:nowrap}
+
+  .row-card{background:#fff;border-radius:14px;box-shadow:var(--shadow);border:1px solid #eef2f8;padding:13px 14px;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .row-card .lft{display:flex;align-items:center;gap:12px;min-width:0}
+  .row-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .row-ic svg{width:21px;height:21px}
+  .row-card h4{font-size:13.5px;font-weight:800;color:var(--ink);line-height:1.35}
+  .row-card p{font-size:11.5px;color:var(--ink-soft);margin-top:2px;line-height:1.45}
+  .act-btn{flex-shrink:0;font-size:12px;font-weight:800;padding:9px 13px;border-radius:11px;background:var(--blue-soft);color:#1d4ed8}
+  .act-btn:active{background:#dbeafe}
+  a.act-btn{display:inline-block;text-decoration:none;cursor:pointer}
+  a.act-btn:hover{background:#dbeafe}
+  .due-chip{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:#fef3c7;color:#92400e;white-space:nowrap}
+  a.row-link{display:block;text-decoration:none;color:inherit}
+
+  /* ---------- Forms ---------- */
+  label.fl{display:block;font-size:11.5px;font-weight:800;color:#334155;margin:0 0 5px}
+  .inp{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;background:#f8fafc;color:var(--ink);outline:none}
+  .inp:focus{border-color:var(--blue);background:#fff}
+  textarea.inp{resize:vertical;min-height:74px;line-height:1.55}
+  .frow{margin-bottom:11px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:13px;font-size:13.5px;font-weight:800;transition:transform .1s ease}
+  .btn:active{transform:scale(.98)}
+  .btn-navy{background:var(--navy-800);color:#fff;box-shadow:0 5px 12px rgba(10,46,115,.28)}
+  .btn-blue{background:var(--blue);color:#fff;box-shadow:0 5px 12px rgba(37,99,235,.28)}
+  .btn-green{background:linear-gradient(135deg,#059669,#047857);color:#fff;box-shadow:0 6px 14px rgba(5,150,105,.32);font-size:14.5px;padding:15px}
+  .btn-soft{background:#f1f5f9;color:#334155}
+  .btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--navy-800)}
+  .btn-sm{width:auto;padding:10px 16px;font-size:12.5px}
+  .seg{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+  .seg button{padding:9px 13px;border-radius:999px;font-size:12px;font-weight:800;background:#f1f5f9;color:#475569;border:1.5px solid transparent}
+  .seg button.on{background:var(--navy-800);color:#fff}
+  .hint{font-size:11.5px;color:var(--ink-soft);line-height:1.55}
+  .prog{font-size:12px;font-weight:700;color:var(--blue);margin-top:8px;display:none}
+
+  /* ---------- Settings & Admin ---------- */
+  .set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:13px 2px}
+  .set-row + .set-row{border-top:1px solid #f1f5f9}
+  .set-row .lft{display:flex;align-items:center;gap:12px;min-width:0}
+  .set-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+  .set-row h4{font-size:13.5px;font-weight:800;color:var(--ink)}
+  .set-row p{font-size:11.5px;color:var(--ink-soft);margin-top:1px;line-height:1.45}
+  .set-row .chev{color:#cbd5e1;font-size:15px;flex-shrink:0}
+  .upd-bar{height:6px;border-radius:99px;background:#e8edf5;overflow:hidden;margin-top:6px}
+  .upd-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#0ea5e9);transition:width .25s ease}
+  .upd-fill.indet{width:40%!important;animation:updSlide 1.1s ease-in-out infinite alternate}
+  .upd-fill.ready{background:linear-gradient(90deg,#16a34a,#22c55e)}
+  #updTxt.upd-big{font-size:14.5px;font-weight:800;color:#15803d;line-height:1.5}
+  @keyframes updSlide{from{margin-left:0}to{margin-left:60%}}
+  .admin-entry{background:linear-gradient(135deg,var(--navy-800),var(--navy-950));border-radius:var(--radius);padding:16px;color:#fff;box-shadow:0 8px 18px rgba(6,29,77,.3);margin-bottom:12px;width:100%;text-align:left;display:flex;align-items:center;gap:13px}
+  .admin-entry .gear{width:48px;height:48px;border-radius:14px;background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+  .admin-entry h3{font-size:16px;font-weight:900}
+  .admin-entry p{font-size:12px;color:#bfdbfe;line-height:1.5;margin-top:2px}
+  .admin-entry .go{margin-left:auto;font-size:20px;color:var(--gold-soft);flex-shrink:0}
+  .sec-title{font-size:13px;font-weight:900;color:var(--navy-900);margin:18px 0 9px;display:flex;align-items:center;gap:7px}
+  .sec-title:first-child{margin-top:0}
+  .manage-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #eef2f8;border-radius:13px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow)}
+  .manage-row .mt{flex:1;min-width:0}
+  .manage-row h5{font-size:12.5px;font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .manage-row p{font-size:11px;color:var(--ink-soft)}
+  .type-tag{font-size:9.5px;font-weight:900;letter-spacing:.4px;padding:3px 7px;border-radius:6px;background:#eef2ff;color:#3730a3;text-transform:uppercase;flex-shrink:0}
+  .del-btn{width:38px;height:38px;border-radius:11px;background:#fef2f2;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .del-btn svg{width:16px;height:16px;fill:var(--red)}
+  .guide-steps{font-size:12.5px;line-height:1.75;color:#334155;padding-left:18px}
+  .guide-steps li{margin-bottom:7px}
+  .codebox{background:#0b1e42;color:#dbeafe;border-radius:13px;padding:13px;font-size:10.8px;line-height:1.55;overflow-x:auto;white-space:pre;font-family:ui-monospace,Menlo,Consolas,monospace;max-height:300px;overflow-y:auto;margin:10px 0}
+
+  /* ---------- PIN modal & viewer ---------- */
+  .overlay{position:absolute;inset:0;z-index:70;background:rgba(4,20,54,.62);display:none;align-items:flex-end;justify-content:center}
+  .overlay.show{display:flex}
+  .sheet{background:#fff;width:100%;border-radius:24px 24px 0 0;padding:22px 20px 26px;animation:slideUp .25s cubic-bezier(.16,1,.3,1)}
+  .sheet h3{font-size:16.5px;font-weight:900;color:var(--navy-900);text-align:center}
+  .sheet .sub{text-align:center;font-size:12.5px;color:var(--ink-soft);margin:6px 0 16px;line-height:1.55}
+  .pin-input{text-align:center;font-size:22px;letter-spacing:8px;font-weight:800}
+  .pin-err{color:var(--red);font-size:12px;font-weight:700;text-align:center;min-height:17px;margin-top:8px}
+  #viewer{position:absolute;inset:0;z-index:80;background:#0b1220;display:none;flex-direction:column}
+  #viewer.show{display:flex}
+  #viewer .vhead{display:flex;align-items:center;gap:10px;padding:12px 14px;color:#fff;background:rgba(255,255,255,.06)}
+  #viewer .vhead h3{flex:1;font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #viewer .vclose{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  #viewer .vbody{flex:1;display:flex;align-items:center;justify-content:center;overflow:auto}
+  #viewer img{max-width:100%;max-height:100%;object-fit:contain}
+  #viewer iframe{width:100%;height:100%;border:none;background:#fff}
+
+  /* ---------- Bottom nav ---------- */
+  nav.bottom{position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e8eef7;box-shadow:0 -4px 20px rgba(0,0,0,.06);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;z-index:40}
+  .nav-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px 18px;border-radius:16px;color:#64748b;transition:all .18s ease;min-width:64px}
+  .nav-btn svg{width:19px;height:19px;fill:currentColor}
+  .nav-btn span{font-size:11px;font-weight:700}
+  .nav-btn.on{background:var(--navy-800);color:#fff;box-shadow:0 5px 12px rgba(10,46,115,.3)}
+
+  #toast{position:absolute;bottom:96px;left:50%;transform:translateX(-50%);background:var(--navy-900);color:#fff;font-size:12.5px;font-weight:600;padding:11px 18px;border-radius:999px;box-shadow:0 10px 24px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:opacity .3s;z-index:90;max-width:92%;text-align:center;line-height:1.45}
+  #toast.show{opacity:1}
+  .spin-slow{display:inline-block;animation:spin 1.4s linear infinite}
+  .hidden{display:none !important}
+  .boot-warn{display:none;background:#fef2f2;border:1.5px solid #fecaca;color:#991b1b;border-radius:14px;padding:12px 14px;font-size:12.5px;line-height:1.65;margin-bottom:14px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="app-shell" id="appShell">
+
+  <!-- ===== SPLASH ===== -->
+  <div id="splash">
+    <div class="splash-photo"></div>
+    <div class="splash-body">
+      <div class="crest app-logo" role="img" aria-label="Zoology Live logo">Z</div>
+      <h1 class="splash-title">Satkhira<br>Government College</h1>
+      <div class="pill-zoology">Zoology</div>
+      <div class="live-row"><span class="rule"></span><span>Live App</span><span class="rule"></span></div>
+      <div>
+        <span class="tagline">Learn • Connect • Grow</span>
+        <svg class="swoosh" width="190" height="12" viewBox="0 0 200 14" fill="none"><path d="M4 10 C 65 2, 135 2, 196 9" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+    <div class="splash-foot">
+      <svg class="waves" viewBox="0 0 400 190" preserveAspectRatio="none">
+        <path d="M0,22 Q110,-15 240,35 T400,20 L400,190 L0,190 Z" fill="#f59e0b"/>
+        <path d="M0,36 Q120,0 250,48 T400,32 L400,190 L0,190 Z" fill="#1d4ed8"/>
+        <path d="M0,55 Q140,25 265,65 T400,48 L400,190 L0,190 Z" fill="#072259"/>
+      </svg>
+      <div class="spinner" aria-hidden="true"></div>
+      <div style="font-size:13.5px;font-weight:500;color:#dbeafe">Loading...</div>
+      <div class="splash-credit">
+        <span class="cap">🎓</span>
+        <div><small>Developed by</small><b>Md Abir Hossen</b></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  /* Splash failsafe — this tiny script stands alone on purpose: even if a main
+     app script fails to load in a phone viewer, the welcome screen still lifts
+     (on its own timer, or when tapped) so the Home folders can always be reached. */
+  window.__szdHideSplash = function(){
+    var s = document.getElementById('splash');
+    if (!s || s.style.display === 'none') return;
+    s.classList.add('gone');
+    setTimeout(function(){ s.style.display = 'none'; }, 550);
+  };
+  setTimeout(window.__szdHideSplash, 3400);
+  document.getElementById('splash').addEventListener('click', window.__szdHideSplash);
+  </script>
+
+  <!-- ===== HEADER ===== -->
+  <header class="topbar">
+    <div class="brand" onclick="switchTab('home')">
+      <div class="mini-crest app-logo" aria-hidden="true">Z</div>
+      <div class="divider"></div>
+      <div>
+        <h2>Satkhira Government College</h2>
+        <p>Zoology Live App</p>
+      </div>
+    </div>
+    <button class="bell-btn" onclick="openModule('notices')" aria-label="Open notices">
+      <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+      <span class="bell-dot" id="bellDot">0</span>
+    </button>
+  </header>
+
+  <!-- ===== MAIN ===== -->
+  <main id="mainScroll">
+    <div class="boot-warn" id="bootWarn">⚠️ The app could not start fully in this viewer, so the folders may not open. Please open this file with the <b>Chrome browser</b> (Files → index.html → Open with Chrome).<br>এই viewer-এ app-টি পুরোপুরি চালু হয়নি — file-টি <b>Chrome browser</b> দিয়ে খুললে সব ফোল্ডার কাজ করবে।</div>
+    <div id="view-home" class="view-enter">
+      <div class="banner">
+        <div class="shade"></div>
+        <div class="txt">
+          <div class="w1">Welcome to</div>
+          <div class="w2">Satkhira Government College</div>
+          <svg width="180" height="10" viewBox="0 0 200 12" fill="none"><path d="M2 9 C 60 2, 130 2, 198 8" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/></svg>
+        </div>
+      </div>
+
+      <div class="online-strip" id="onlineStrip">
+        <span class="dot"></span>
+        <span id="onlineTxt"><b>Offline mode</b> — showing what is saved on this device. Admin connects the app online from Settings → Admin Panel.</span>
+      </div>
+
+      <div class="grid9" id="homeGrid">
+        <button class="tile" onclick="openModule('notices')"><span class="bdg" id="tileBadge">0</span><span class="ic"><svg viewBox="0 0 24 24" fill="#2563eb" style="transform:rotate(-12deg)"><path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4z"/></svg></span><span class="lb">Notices</span></button>
+        <button class="tile" onclick="openModule('routine')"><span class="ic"><svg viewBox="0 0 24 24" fill="#2563eb"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg></span><span class="lb">Class Routine</span></button>
+        <button class="tile" onclick="openModule('assignments')"><span class="ic"><svg viewBox="0 0 24 24" fill="#0a2e73"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg></span><span class="lb">Assignments</span></button>
+        <button class="tile" onclick="openModule('results')"><span class="ic"><svg viewBox="0 0 24 24" fill="#f59e0b"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg></span><span class="lb">Results</span></button>
+        <button class="tile" onclick="openModule('materials')"><span class="ic"><span class="books-ic"><i></i><i></i><i></i></span></span><span class="lb">Study Materials</span></button>
+        <button class="tile" onclick="openModule('calculator')"><span class="ic"><svg viewBox="0 0 24 24" fill="#2563eb"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7.5 18c-.83 0-1.5-.67-1.5-1.5S6.67 15 7.5 15s1.5.67 1.5 1.5S8.33 18 7.5 18zm0-4.5C6.67 13.5 6 12.83 6 12s.67-1.5 1.5-1.5S9 11.17 9 12s-.67 1.5-1.5 1.5zm0-4.5C6.67 9 6 8.33 6 7.5S6.67 6 7.5 6 9 6.67 9 7.5 8.33 9 7.5 9zm4.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-4.5c-.83 0-1.5-.67-1.5-1.5S11.17 6 12 6s1.5.67 1.5 1.5S12.83 9 12 9zm4.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></span><span class="lb">Calculator</span></button>
+        <button class="tile" onclick="openModule('pdfbooks')"><span class="ic"><div class="pdf-chip"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>PDF</div></span><span class="lb">PDF Books</span></button>
+        <button class="tile" onclick="openModule('links')"><span class="ic"><svg viewBox="0 0 24 24" fill="#2563eb"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg></span><span class="lb">Useful Links</span></button>
+        <button class="tile" onclick="openModule('settings')"><span class="ic"><svg viewBox="0 0 24 24" fill="#2563eb"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></span><span class="lb">Settings</span></button>
+      </div>
+
+      <div class="latest" onclick="openModule('notices')">
+        <div class="lh">
+          <span class="t"><svg viewBox="0 0 24 24"><path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4z"/></svg> Latest Notice</span>
+          <span class="va">View All →</span>
+        </div>
+        <div class="lb2" id="latestBox"></div>
+      </div>
+
+      <div class="home-foot">
+        <span class="cap">🎓</span>
+        <small>Developed by</small>
+        <b>Satkhira Government College</b>
+        <a class="dev-name" href="https://www.facebook.com/mdabirhossen03" target="_blank" rel="noopener noreferrer">Md Abir Hossen</a>
+        <div class="app-ver" id="appVerTxt">Zoology Live App • App version: 1</div>
+      </div>
+    </div>
+
+    <div id="view-dynamic" class="hidden"></div>
+  </main>
+
+  <!-- ===== BOTTOM NAV ===== -->
+  <nav class="bottom">
+    <button class="nav-btn on" id="nav-home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span>Home</span>
+    </button>
+    <button class="nav-btn" id="nav-about" onclick="switchTab('about')">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg><span>About</span>
+    </button>
+    <button class="nav-btn" id="nav-contact" onclick="switchTab('contact')">
+      <svg viewBox="0 0 24 24"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg><span>Contact</span>
+    </button>
+    <button class="nav-btn" id="nav-more" onclick="switchTab('more')">
+      <svg viewBox="0 0 24 24"><path d="M6 12c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm6 0c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2zm6 0c0 1.1-.9 2-2 2s-2-.9-2-2 .9-2 2-2 2 .9 2 2z"/></svg><span>More</span>
+    </button>
+  </nav>
+
+  <!-- ===== PIN MODAL ===== -->
+  <div class="overlay" id="pinOverlay">
+    <div class="sheet">
+      <h3 id="pinTitle">Admin Panel</h3>
+      <p class="sub" id="pinSub">Enter your Admin PIN to continue.</p>
+      <div class="frow">
+        <input type="password" inputmode="numeric" id="pinInput" class="inp pin-input" placeholder="••••" autocomplete="off">
+      </div>
+      <div class="frow" id="pinConfirmRow" style="display:none">
+        <input type="password" inputmode="numeric" id="pinConfirm" class="inp pin-input" placeholder="••••" autocomplete="off">
+      </div>
+      <div class="pin-err" id="pinErr"></div>
+      <button class="btn btn-navy" id="pinGo" onclick="submitPin()">Continue</button>
+      <button class="btn btn-soft" style="margin-top:9px" onclick="closePin()">Cancel</button>
+    </div>
+  </div>
+
+  <!-- ===== VIEWER ===== -->
+  <div id="viewer">
+    <div class="vhead">
+      <h3 id="viewerTitle">File</h3>
+      <button class="vclose" onclick="closeViewer()" aria-label="Close viewer">✕</button>
+    </div>
+    <div class="vbody" id="viewerBody"></div>
+  </div>
+
+  <div id="toast" role="status"></div>
+</div>
+
+<script>
+window.SZD_BAKED = null; /*__SZD_BAKED_SLOT__*/
+</script>
+<script>
+'use strict';
+/* ================= Satkhira Government College — Zoology Live App (v1) ================= */
+var APP_VERSION = 1;
+
+/* ---------- tiny safe storage (device localStorage; in-memory fallback) ---------- */
+var store = (function(){
+  var mem = {};
+  try { localStorage.setItem('__szd_t','1'); localStorage.removeItem('__szd_t'); }
+  catch(e){ return { get:function(k){ return (k in mem)? mem[k] : null; }, set:function(k,v){ mem[k]=v; }, del:function(k){ delete mem[k]; } }; }
+  return {
+    get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return (k in mem)? mem[k] : null; } },
+    set:function(k,v){ try{ localStorage.setItem(k,v); }catch(e){ mem[k]=v; } },
+    del:function(k){ try{ localStorage.removeItem(k); }catch(e){ delete mem[k]; } }
+  };
+})();
+function lsGet(k, dflt){ try{ var v = store.get(k); return v ? JSON.parse(v) : dflt; }catch(e){ return dflt; } }
+function lsSet(k, v){ try{ store.set(k, JSON.stringify(v)); }catch(e){} }
+
+/* ---------- state ---------- */
+var K = { items:'szd_items_v1', pin:'szd_pin_v1', api:'szd_api_v1', seen:'szd_seen_v1', seenIds:'szd_seen_ids_v1', tomb:'szd_tomb_v1', contact:'szd_contact_v1', about:'szd_about_v1' };
+var items = lsGet(K.items, null);
+if (!items) { items = []; lsSet(K.items, items); }
+var tombstones = lsGet(K.tomb, []);
+/* v1: template-er purono baked link ID gulo chirotore sorano —
+   fresh install egulo abar server-e pathiye dito, tai delete korleo
+   notun phone-e fire asto. */
+(function(){
+  var baked = ['link-bteb','link-dte','link-adm','link-10ms'];
+  var changed = false;
+  items = items.filter(function(i){
+    if (baked.indexOf(i.id) !== -1){
+      if (tombstones.indexOf(i.id) === -1) tombstones.push(i.id);
+      changed = true; return false;
+    }
+    return true;
+  });
+  if (changed){ lsSet(K.items, items); lsSet(K.tomb, tombstones); }
+})();
+var APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxZxzCQVOox0bZLf5G7uH7ib9GHUFJEu4lK3tncnFNeNrEs2yQfd62BsJiHPU0adLw7QA/exec'; // notun Sheet + deployment (2026-12-04) — Satkhira Zoology Department Database
+var apiUrl = store.get(K.api) || APPS_SCRIPT_URL;
+var adminAuthed = false;
+var onlineOk = false;
+var lastSyncTxt = '';
+
+/* ---------- Contact & About pages: editable from Admin Panel, synced like posts ---------- */
+var DEFAULT_CONTACT = { address:'Satkhira Government College, Satkhira, Bangladesh', info:'For admission, results and office information, please visit the college office during office hours or check the Notice Board in this app.' };
+var DEFAULT_ABOUT = { name:'Satkhira Government College', est:'Zoology Department • Satkhira, Bangladesh', text:'is the Zoology Department of Satkhira Government College. Notices, class routine, assignments, results, study materials and PDF books for Zoology students are published here in this app.', features:['Live notice board for Zoology students','Day-wise class routine & assignments','Study materials & PDF books inside the app','CGPA calculator & useful links'] };
+var contactInfo = lsGet(K.contact, null) || JSON.parse(JSON.stringify(DEFAULT_CONTACT));
+var aboutInfo = lsGet(K.about, null) || JSON.parse(JSON.stringify(DEFAULT_ABOUT));
+/* Server theke 'contact' / 'about' record ele (Admin onno phone theke bodleche) page duto update koro */
+function applyInfoItems(){
+  var changed = false;
+  items.forEach(function(it){
+    if (it.type === 'contact' && it.body){
+      try { var d = JSON.parse(it.body); if (d && (d.address || d.info) && (it.ts || 0) >= (contactInfo.ts || 0)){ contactInfo = { address:String(d.address || ''), info:String(d.info || ''), ts: it.ts || 0 }; changed = true; } } catch(e){}
+    }
+    if (it.type === 'about' && it.body){
+      try { var d = JSON.parse(it.body); if (d && (d.text || d.name) && (it.ts || 0) >= (aboutInfo.ts || 0)){ aboutInfo = { name:String(d.name || ''), est:String(d.est || ''), text:String(d.text || ''), features: (d.features || []).map(function(f){ return String(f); }), ts: it.ts || 0 }; changed = true; } } catch(e){}
+    }
+  });
+  if (changed){ lsSet(K.contact, contactInfo); lsSet(K.about, aboutInfo); }
+}
+applyInfoItems();
+
+function saveItems(){ lsSet(K.items, items); }
+function saveTomb(){ lsSet(K.tomb, tombstones); }
+function uid(){ return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+/* Normalise a pasted link for use in an <a href>: add https:// when the admin
+   pasted a bare address (drive.google.com/…), and reject anything that is not
+   a web address so a stray word never becomes a broken relative link. */
+function safeUrl(u){
+  var s = String(u == null ? '' : u).trim();
+  if (!s || /\s/.test(s)) return '';
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s;
+  return /^https?:\/\//i.test(s) ? s : '';
+}
+/* First web address typed anywhere in a text (e.g. a link pasted into an
+   assignment title before assignments had their own link field). */
+function urlInText(s){
+  var m = String(s == null ? '' : s).match(/https?:\/\/[^\s<>"']+/i) || String(s == null ? '' : s).match(/(?:www\.|drive\.google\.com\/|docs\.google\.com\/)[^\s<>"']+/i);
+  return m ? safeUrl(m[0].replace(/[.,)]+$/, '')) : '';
+}
+/* Open an outside link so the tap also works inside the phone APK's WebView.
+   A plain target="_blank" anchor is silently ignored by simple WebView
+   wrappers (no new-window support), which is why an assignment's Open Link
+   button could be tapped and nothing at all happened. Try a new window
+   first (normal browsers); if that is blocked or ignored, navigate the
+   current window instead — the wrapper then loads it or hands it to the
+   phone's browser. Either way, the tap does something. */
+function openExtLink(url){
+  if (!url) return false;
+  var w = null;
+  try { w = window.open(url, '_blank'); } catch(e){}
+  if (!w){ window.location.assign(url); }
+  return false;
+}
+function byType(t){ return items.filter(function(i){ return i.type === t && tombstones.indexOf(i.id) === -1; }).sort(function(a,b){ return (b.ts||0)-(a.ts||0); }); }
+function fmtDate(ts){ var d = new Date(ts); if (isNaN(d.getTime())) return ''; var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return ('0'+d.getDate()).slice(-2)+' '+M[d.getMonth()]+' '+d.getFullYear(); }
+/* ---------- seen / unseen notices (per device) ----------
+   Seen state is tracked by notice ID, not by count: a count breaks when a
+   notice is deleted and a new one is added (the total stays the same, so a
+   brand-new notice would look "seen"), and it cannot tell WHICH notices are
+   new. One-time migration: devices that only have the old seen-count get
+   their current notices marked seen up to that count, so an already-read
+   notice does not light up as unread again after this update. */
+function seenNoticeIds(){
+  var ids = lsGet(K.seenIds, null);
+  if (!Array.isArray(ids)){
+    ids = [];
+    var seenCount = parseInt(store.get(K.seen) || '0', 10) || 0;
+    if (seenCount > 0){
+      var sorted = byType('notice').slice().sort(function(a,b){ return (a.ts||0)-(b.ts||0); });
+      for (var i = 0; i < Math.min(seenCount, sorted.length); i++) ids.push(sorted[i].id);
+    }
+    lsSet(K.seenIds, ids);
+  }
+  return ids;
+}
+function unseenNotices(){
+  var seen = seenNoticeIds();
+  return byType('notice').filter(function(n){ return seen.indexOf(n.id) === -1; });
+}
+function markNoticesSeen(){
+  var list = byType('notice');
+  lsSet(K.seenIds, list.map(function(n){ return n.id; }));
+  store.set(K.seen, String(list.length)); // keep the legacy count in step
+}
+
+var toastTimer = null;
+function showToast(msg){
+  var t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2600);
+}
+
+/* ---------- icons (inline SVG paths) ---------- */
+var IC = {
+  mega:'<svg viewBox="0 0 24 24" fill="#2563eb" style="transform:rotate(-12deg)"><path d="M18 11v2h4v-2h-4zm-2 6.61c.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61zM20.4 5.6c-.99-.74-2.24-1.68-3.2-2.4-.4.54-.8 1.08-1.2 1.61.96.71 2.21 1.65 3.2 2.39.4-.53.8-1.07 1.2-1.6zM4 9c-1.1 0-2 .9-2 2v2c0 1.1.9 2 2 2h1v4h2v-4h1l5 3V6L8 9H4z"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="#2563eb"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2zm3 18H5V8h14v11z"/></svg>',
+  clip:'<svg viewBox="0 0 24 24" fill="#0a2e73"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm-2 14l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>',
+  trophy:'<svg viewBox="0 0 24 24" fill="#f59e0b"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>',
+  calc:'<svg viewBox="0 0 24 24" fill="#2563eb"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM7.5 18c-.83 0-1.5-.67-1.5-1.5S6.67 15 7.5 15s1.5.67 1.5 1.5S8.33 18 7.5 18zm0-4.5C6.67 13.5 6 12.83 6 12s.67-1.5 1.5-1.5S9 11.17 9 12s-.67 1.5-1.5 1.5zm0-4.5C6.67 9 6 8.33 6 7.5S6.67 6 7.5 6 9 6.67 9 7.5 8.33 9 7.5 9zm4.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-4.5c-.83 0-1.5-.67-1.5-1.5S11.17 6 12 6s1.5.67 1.5 1.5S12.83 9 12 9zm4.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm0-4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>',
+  link:'<svg viewBox="0 0 24 24" fill="#2563eb"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="#2563eb"><path d="M19.14 12.94c.04-.3.06-.61.06-.94s-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>',
+  pdf:'<div class="pdf-chip"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>PDF</div>',
+  back:'<svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>',
+  ext:'<svg viewBox="0 0 24 24" fill="#2563eb" style="width:15px;height:15px"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>'
+};
+function booksIcon(){ return '<span class="books-ic"><i></i><i></i><i></i></span>'; }
+
+/* ---------- navigation ---------- */
+function setNav(tab){
+  ['home','about','contact','more'].forEach(function(t){
+    var b = document.getElementById('nav-'+t); if (b) b.classList.toggle('on', t === tab);
+  });
+}
+function switchTab(tab){
+  var home = document.getElementById('view-home'), dyn = document.getElementById('view-dynamic');
+  setNav(tab);
+  document.getElementById('mainScroll').scrollTop = 0;
+  if (tab === 'home'){ dyn.style.display = 'none'; home.style.display = 'block'; renderHomeBits(); return; }
+  home.style.display = 'none'; dyn.style.display = 'block';
+  dyn.className = 'view-enter';
+  if (tab === 'about') renderAbout(dyn);
+  if (tab === 'contact') renderContact(dyn);
+  if (tab === 'more') renderMore(dyn);
+}
+function openModule(name){
+  var home = document.getElementById('view-home'), dyn = document.getElementById('view-dynamic');
+  setNav('home');
+  home.style.display = 'none'; dyn.style.display = 'block';
+  document.getElementById('mainScroll').scrollTop = 0;
+  dyn.className = 'view-enter';
+  if (name === 'notices') renderNotices(dyn);
+  if (name === 'routine') renderRoutine(dyn, null);
+  if (name === 'assignments') renderAssignments(dyn);
+  if (name === 'results') renderResults(dyn);
+  if (name === 'materials') renderMaterials(dyn);
+  if (name === 'calculator') renderCalculator(dyn);
+  if (name === 'pdfbooks') renderPdfBooks(dyn);
+  if (name === 'links') renderLinks(dyn);
+  if (name === 'settings') renderSettings(dyn);
+  if (name === 'admin') renderAdmin(dyn);
+}
+function subHeader(title, iconSvg, chip){
+  return '<div class="subhead"><div class="lft"><button class="back-btn" onclick="switchTab(\'home\')" aria-label="Back to home">' + IC.back + '</button>' +
+    '<h2>' + esc(title) + '</h2></div>' + (chip ? '<span class="chip">' + esc(chip) + '</span>' : '') + '</div>';
+}
+function emptyState(emoji, title, text){
+  return '<div class="empty"><div class="eic">' + emoji + '</div><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p></div>';
+}
+
+/* ---------- home ---------- */
+var TILES = [
+  { key:'notices', label:'Notices', icon:IC.mega, badge:'notices' },
+  { key:'routine', label:'Class Routine', icon:IC.cal },
+  { key:'assignments', label:'Assignments', icon:IC.clip },
+  { key:'results', label:'Results', icon:IC.trophy },
+  { key:'materials', label:'Study Materials', icon:'BOOKS' },
+  { key:'calculator', label:'Calculator', icon:IC.calc },
+  { key:'pdfbooks', label:'PDF Books', icon:IC.pdf },
+  { key:'links', label:'Useful Links', icon:IC.link },
+  { key:'settings', label:'Settings', icon:IC.gear }
+];
+function renderHomeBits(){
+  var g = document.getElementById('homeGrid');
+  var notices = byType('notice');
+  var unseen = unseenNotices().length;
+  g.innerHTML = TILES.map(function(t){
+    return '<button class="tile" onclick="openModule(\'' + t.key + '\')">' +
+      (t.badge ? '<span class="bdg' + (unseen ? ' show' : '') + '" id="tileBadge">' + unseen + '</span>' : '') +
+      '<span class="ic">' + (t.icon === 'BOOKS' ? booksIcon() : t.icon) + '</span>' +
+      '<span class="lb">' + t.label + '</span></button>';
+  }).join('');
+  var dot = document.getElementById('bellDot');
+  dot.textContent = unseen; dot.classList.toggle('show', unseen > 0);
+  var lb = document.getElementById('latestBox');
+  if (notices.length){
+    var n = notices[0];
+    lb.innerHTML = (unseen ? '<span class="pulse"></span>' : '') + '<div style="min-width:0;flex:1"><div class="nt">' + esc(n.title) + '</div>' +
+      '<div class="nd">📅 ' + fmtDate(n.ts) + (n.sub ? ' • ' + esc(n.sub) : '') + '</div></div>';
+  } else {
+    lb.innerHTML = '<div style="min-width:0;flex:1"><div class="nt" style="color:#64748b;font-weight:600">No notice yet</div>' +
+      '<div class="nd">New notices from the department will appear here.</div></div>';
+  }
+  var strip = document.getElementById('onlineStrip'), txt = document.getElementById('onlineTxt');
+  if (apiUrl && onlineOk){ strip.classList.add('on'); txt.innerHTML = '<b>● Online</b> — connected. New posts arrive automatically.' + (lastSyncTxt ? ' Last sync: ' + esc(lastSyncTxt) : ''); }
+  else if (apiUrl){ strip.classList.remove('on'); txt.innerHTML = '<b>Connecting…</b> — online address is saved; checking the server. Showing saved content meanwhile.'; }
+  else { strip.classList.remove('on'); txt.innerHTML = '<b>Offline mode</b> — showing what is saved on this device. Admin connects the app online from Settings → Admin Panel.'; }
+}
+
+/* ---------- modules ---------- */
+function renderNotices(c){
+  var list = byType('notice');
+  // Capture which notices are still unseen BEFORE marking them seen, so this
+  // visit can flag them NEW; from the next visit on they show as read.
+  var unseenIds = {};
+  unseenNotices().forEach(function(n){ unseenIds[n.id] = true; });
+  markNoticesSeen();
+  var dot = document.getElementById('bellDot'); if (dot){ dot.textContent = '0'; dot.classList.remove('show'); }
+  var tb = document.getElementById('tileBadge'); if (tb){ tb.textContent = '0'; tb.classList.remove('show'); }
+  var h = subHeader('Notice Board', IC.mega, list.length + (list.length === 1 ? ' Notice' : ' Notices'));
+  if (!list.length){ c.innerHTML = h + emptyState('📢','No notices yet','Department notices posted by the admin will appear here.'); return; }
+  h += list.map(function(n){
+    return '<div class="card notice-card"><div class="toprow"><span class="cat-chip">' + esc(n.sub || 'Notice') + '</span>' +
+      '<span style="display:flex;gap:6px;align-items:center">' + (unseenIds[n.id] ? '<span class="new-tag">NEW</span>' : '') +
+      '<span class="date-txt">📅 ' + fmtDate(n.ts) + '</span></span></div>' +
+      '<h3>' + esc(n.title) + '</h3>' + (n.body ? '<p>' + esc(n.body) + '</p>' : '') + '</div>';
+  }).join('');
+  c.innerHTML = h;
+}
+
+var DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function renderRoutine(c, day){
+  var list = byType('routine');
+  if (!day){ var today = DAYS[new Date().getDay()]; day = list.some(function(r){ return r.day === today; }) ? today : (list.length ? list[0].day : today); }
+  var h = subHeader('Class Routine', IC.cal, 'Zoology');
+  h += '<div class="day-pills">' + DAYS.map(function(d){
+    return '<button class="day-pill' + (d === day ? ' on' : '') + '" onclick="renderRoutine(document.getElementById(\'view-dynamic\'),\'' + d + '\')">' + d + '</button>';
+  }).join('') + '</div>';
+  var rows = list.filter(function(r){ return r.day === day; }).sort(function(a,b){ return String(a.time).localeCompare(String(b.time)); });
+  if (!rows.length){ h += emptyState('🗓️','No classes added for ' + day,'The admin has not added a routine for this day yet.'); }
+  else h += rows.map(function(r){
+    return '<div class="routine-card"><div><span class="tm">🕘 ' + esc(r.time) + '</span><h4>' + esc(r.title) + '</h4>' +
+      (r.sub ? '<p>👨‍🏫 ' + esc(r.sub) + '</p>' : '') + '</div>' + (r.body ? '<span class="room">' + esc(r.body) + '</span>' : '') + '</div>';
+  }).join('');
+  c.innerHTML = h;
+}
+
+function renderAssignments(c){
+  var list = byType('assignment');
+  var h = subHeader('Assignments', IC.clip, list.length + ' Active');
+  if (!list.length){ c.innerHTML = h + emptyState('📋','No assignments yet','Assignments posted by the admin will appear here with their due dates.'); return; }
+  h += list.map(function(a){
+    // A link given with the assignment (its own field, or pasted into the
+    // title) makes the WHOLE card one big tappable link — the same pattern
+    // that works for PDF Books — and it opens through openExtLink: a plain
+    // target="_blank" button was silently ignored inside the phone APK's
+    // WebView, so tapping it did nothing at all.
+    var link = safeUrl(a.url) || urlInText(a.title);
+    var card = '<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">' +
+      '<span style="font-size:12px;font-weight:800;color:var(--navy-800)">' + esc(a.sub || 'Assignment') + '</span>' +
+      (a.body ? '<span class="due-chip">⏰ Due: ' + esc(a.body) + '</span>' : '') + '</div>' +
+      '<div style="font-size:13.5px;font-weight:700;color:var(--ink);margin-top:5px;line-height:1.45">' + esc(a.title) + '</div>' +
+      (link ? '<div style="margin-top:10px"><span class="act-btn" style="display:inline-block">🔗 Open Link ↗</span></div>' : '') +
+      '<div class="date-txt" style="margin-top:7px;border-top:1px solid #f1f5f9;padding-top:7px">Posted ' + fmtDate(a.ts) + '</div></div>';
+    if (link) return '<a class="row-link" href="' + esc(link) + '" onclick="return openExtLink(this.href)">' + card + '</a>';
+    return card;
+  }).join('');
+  c.innerHTML = h;
+}
+
+function renderResults(c){
+  var list = byType('result');
+  var h = subHeader('Results', IC.trophy, list.length ? (list.length + (list.length === 1 ? ' Result' : ' Results')) : 'Official');
+  // Results posted by the admin (Admin Panel → Result) come first. A result
+  // with a link makes the WHOLE card one big tappable link through
+  // openExtLink — the pattern that works inside the phone APK's WebView.
+  h += list.map(function(r){
+    var link = safeUrl(r.url) || urlInText(r.title);
+    var card = '<div class="card" style="padding:14px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">' +
+      '<span style="font-size:12px;font-weight:800;color:var(--navy-800)">🏆 ' + esc(r.sub || 'Result') + '</span>' +
+      '<span class="date-txt">📅 ' + fmtDate(r.ts) + '</span></div>' +
+      '<div style="font-size:13.5px;font-weight:700;color:var(--ink);margin-top:5px;line-height:1.45">' + esc(r.title) + '</div>' +
+      (r.body ? '<p style="font-size:12.5px;color:#475569;line-height:1.6;margin-top:5px">' + esc(r.body) + '</p>' : '') +
+      (link ? '<div style="margin-top:10px"><span class="act-btn" style="display:inline-block">🔗 Open Result ↗</span></div>' : '') +
+      '</div>';
+    if (link) return '<a class="row-link" href="' + esc(link) + '" onclick="return openExtLink(this.href)">' + card + '</a>';
+    return card;
+  }).join('');
+  h += '<div class="card"><div style="font-size:30px;margin-bottom:8px">🏆</div>' +
+    '<h3 style="font-size:15px;font-weight:900;color:var(--navy-900);margin-bottom:7px">Results posted by the admin appear above</h3>' +
+    '<p style="font-size:12.5px;color:#475569;line-height:1.7">When a result is published, the admin posts it here with its link or notice.</p>' +
+    '<p class="hint" style="margin-top:10px">Tip: keep your roll and registration number ready.</p></div>';
+  c.innerHTML = h;
+}
+
+function fileRow(it, btnLabel){
+  var hasData = !!it.data, hasUrl = !!it.url;
+  var iconBg = it.type === 'pdfbook' ? '#fef2f2' : '#eff6ff';
+  var icon = it.type === 'pdfbook'
+    ? '<div class="pdf-chip" style="padding:5px 7px;font-size:9.5px"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>PDF</div>'
+    : '<svg viewBox="0 0 24 24" fill="#2563eb"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z"/></svg>';
+  var meta = [];
+  if (it.sub) meta.push(esc(it.sub));
+  if (it.size) meta.push(esc(it.size));
+  meta.push(fmtDate(it.ts));
+  var href = hasUrl ? safeUrl(it.url) : '';
+  var btn = '';
+  if (hasData) btn = '<button class="act-btn" onclick="openItemFile(\'' + it.id + '\')">' + btnLabel + '</button>';
+  /* Link items MUST be a real <a href>: the old button called
+     window.open(url,'_blank'), which silently does nothing inside the phone
+     APK's WebView (no new-window support), so a pasted link looked dead.
+     A real anchor — the same pattern Useful Links uses — opens in the
+     browser, and the whole row is tappable, not just the button. */
+  else if (href) btn = '<span class="act-btn">' + btnLabel + ' ↗</span>';
+  var card = '<div class="row-card"><div class="lft"><div class="row-ic" style="background:' + iconBg + '">' + icon + '</div>' +
+    '<div style="min-width:0"><h4>' + esc(it.title) + '</h4><p>' + meta.join(' • ') + '</p></div></div>' + btn + '</div>';
+  if (!hasData && href) return '<a class="row-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + card + '</a>';
+  return card;
+}
+function renderMaterials(c){
+  var list = byType('material');
+  var h = subHeader('Study Materials', '', list.length + ' Items');
+  if (!list.length){ c.innerHTML = h + emptyState('📚','No study materials yet','Lecture sheets, hand notes and lab manuals added by the admin will appear here.'); return; }
+  c.innerHTML = h + list.map(function(m){ return fileRow(m, 'Open'); }).join('');
+}
+function renderPdfBooks(c){
+  var list = byType('pdfbook');
+  var h = subHeader('PDF Books', '', '');
+  if (!list.length){ c.innerHTML = h + emptyState('📕','No PDF books yet','Textbooks added by the admin will appear here, ready to read inside the app.'); return; }
+  c.innerHTML = h + list.map(function(b){ return fileRow(b, 'Read'); }).join('');
+}
+function openItemFile(id){
+  var it = null;
+  for (var i = 0; i < items.length; i++) if (items[i].id === id) it = items[i];
+  if (!it || !it.data) return;
+  document.getElementById('viewerTitle').textContent = it.title;
+  var body = document.getElementById('viewerBody');
+  if (it.data.indexOf('data:image') === 0) body.innerHTML = '<img src="' + it.data + '" alt="' + esc(it.title) + '">';
+  else body.innerHTML = '<iframe title="' + esc(it.title) + '" src="' + it.data + '"></iframe>';
+  document.getElementById('viewer').classList.add('show');
+}
+function closeViewer(){ document.getElementById('viewer').classList.remove('show'); document.getElementById('viewerBody').innerHTML = ''; }
+
+function renderLinks(c){
+  var list = byType('link');
+  var h = subHeader('Useful Links', IC.link, 'Portals');
+  if (!list.length){ c.innerHTML = h + emptyState('🔗','No links yet','Useful websites added by the admin will appear here.'); return; }
+  h += list.map(function(l){
+    return '<a class="row-link" href="' + esc(safeUrl(l.url) || l.url) + '" target="_blank" rel="noopener noreferrer"><div class="row-card"><div style="min-width:0;flex:1"><h4>' + esc(l.title) + '</h4>' +
+      (l.sub ? '<p>' + esc(l.sub) + '</p>' : '') + '</div>' + IC.ext + '</div></a>';
+  }).join('');
+  c.innerHTML = h;
+}
+
+function renderCalculator(c){
+  c.innerHTML = subHeader('CGPA Calculator', IC.calc, '') +
+    '<div class="card"><p style="font-size:12.5px;color:#475569;line-height:1.65;margin-bottom:12px">Enter the GPA of your completed semesters. The calculator applies semester weights (1st 5%, 2nd 5%, 3rd 5%, 4th 10%, 5th 15%, 6th 20%, 7th 25%, 8th 15%) over the semesters you fill in.</p>' +
+    '<div class="grid2">' +
+    [1,2,3,4,5,6,7,8].map(function(n){
+      var w = [5,5,5,10,15,20,25,15][n-1];
+      return '<div class="frow" style="margin-bottom:0"><label class="fl">Semester ' + n + ' (' + w + '%)</label><input type="number" step="0.01" min="0" max="4" id="cg' + n + '" class="inp" placeholder="e.g. 3.50"></div>';
+    }).join('') + '</div>' +
+    '<button class="btn btn-blue" style="margin-top:13px" onclick="calcCGPA()">Calculate CGPA</button>' +
+    '<div id="cgpaOut" style="display:none;background:var(--blue-soft);border-radius:13px;padding:14px;text-align:center;margin-top:13px"></div></div>';
+}
+function calcCGPA(){
+  var W = [5,5,5,10,15,20,25,15], sum = 0, wsum = 0, filled = 0;
+  for (var i = 1; i <= 8; i++){
+    var v = parseFloat(document.getElementById('cg' + i).value);
+    if (!isNaN(v) && v > 0){ if (v > 4) v = 4; sum += v * W[i-1]; wsum += W[i-1]; filled++; }
+  }
+  var out = document.getElementById('cgpaOut');
+  if (!filled){ showToast('Enter at least one semester GPA'); return; }
+  out.style.display = 'block';
+  out.innerHTML = '<div style="font-size:12px;font-weight:700;color:#475569">Your CGPA (' + filled + ' semester' + (filled > 1 ? 's' : '') + ')</div>' +
+    '<div style="font-size:27px;font-weight:900;color:var(--navy-900)">' + (sum / wsum).toFixed(2) + ' / 4.00</div>';
+}
+
+/* ---------- App Update — manual only, download progress soho (native APK only) ----------
+   Auto-update ar nei — user Settings → App Update-e tap korle Drive-er
+   file download hoy (video download-er moto progress bar + % dekhabe),
+   download sesh hole abar tap korle update apply hoy. Hosted/browser
+   version-e Android bridge thake na — tokhon sudhu version dekhabe. */
+var latestAppVersion = 0;
+var updateState = 'idle'; /* idle | checking | downloaded | applying | done */
+var updDone = 0, updTotal = 0; /* download progress: koto byte nemeche / mot koto */
+function hasUpdateBridge(){ try { return typeof Android !== 'undefined' && Android && typeof Android.checkUpdate === 'function'; } catch(e){ return false; } }
+function updateStatusText(){
+  if (!hasUpdateBridge()) return 'App version: v' + APP_VERSION + ' — phone-er app-e Update button kaj kore.';
+  if (updateState === 'checking') return updTotal > 0 ? ('Download hocche… ' + Math.round(updDone / updTotal * 100) + '%') : ('Download hocche… ' + Math.round(updDone / 1024) + ' KB');
+  if (updateState === 'downloaded' && latestAppVersion > APP_VERSION) return '✅ Download sesh — update korte abar tap korun.';
+  if (updateState === 'applying') return 'Update apply hochhe…';
+  if (updateState === 'done') return 'Update hoye geche — ekhon v' + APP_VERSION + ' cholche.';
+  if (latestAppVersion > 0 && latestAppVersion <= APP_VERSION) return 'Tomar app ekdom notun (v' + APP_VERSION + ').';
+  return 'App version: v' + APP_VERSION + ' — tap korle notun version download hobe.';
+}
+function updateBarPct(){
+  if (updateState === 'downloaded' || updateState === 'applying') return 100;
+  if (updateState === 'checking' && updTotal > 0) return Math.max(0, Math.min(100, Math.round(updDone / updTotal * 100)));
+  return 0;
+}
+function refreshUpdateRow(){
+  var p = document.getElementById('updTxt'); if (p){ p.textContent = updateStatusText(); p.classList.toggle('upd-big', updateState === 'downloaded'); }
+  var b = document.getElementById('updBar'); if (b) b.style.display = (updateState === 'checking' || updateState === 'applying' || updateState === 'downloaded') ? 'block' : 'none';
+  var f = document.getElementById('updFill');
+  if (f){ f.style.width = updateBarPct() + '%'; f.classList.toggle('indet', updateState === 'checking' && updTotal <= 0); f.classList.toggle('ready', updateState === 'downloaded' || updateState === 'applying'); }
+}
+function checkForAppUpdate(){
+  if (!hasUpdateBridge()){ toast('App Update shudhu phone-er app-e kaj kore.'); return; }
+  if (updateState === 'downloaded' && latestAppVersion > APP_VERSION){
+    updateState = 'applying'; refreshUpdateRow();
+    try { Android.applyUpdate(); } catch(e){ updateState = 'idle'; refreshUpdateRow(); toast('Update kora jayni — abar try korun.'); }
+    return;
+  }
+  if (updateState === 'checking' || updateState === 'applying'){ toast('Download hocche — ektu wait korun.'); return; }
+  updDone = 0; updTotal = 0;
+  updateState = 'checking'; refreshUpdateRow();
+  try { Android.checkUpdate(APP_VERSION); }
+  catch(e){ updateState = 'idle'; refreshUpdateRow(); toast('Check kora jayni — internet dekhe abar try korun.'); }
+}
+/* Native side theke call hoy: download-er progress (video download-er
+   moto bar), check sesh hole latest version, ar apply-er folafol. */
+window.__onUpdateProgress = function(done, total){
+  updDone = parseInt(done, 10) || 0;
+  updTotal = parseInt(total, 10) || 0;
+  if (updateState === 'checking') refreshUpdateRow();
+};
+window.__onUpdateChecked = function(latest){
+  latest = parseInt(latest, 10) || 0;
+  latestAppVersion = latest;
+  if (latest > APP_VERSION){
+    updateState = 'downloaded'; refreshUpdateRow();
+    toast('✅ Download sesh — update korte abar tap korun.');
+    return;
+  }
+  updateState = 'idle'; updDone = 0; updTotal = 0; refreshUpdateRow();
+  toast('Tomar app ekdom notun (v' + APP_VERSION + ').');
+};
+window.__onUpdateError = function(msg){ updateState = 'idle'; updDone = 0; updTotal = 0; refreshUpdateRow(); toast(msg || 'Update check kora jayni.'); };
+window.__onUpdateApplied = function(ok, msg){
+  if (ok){ updateState = 'done'; refreshUpdateRow(); toast(msg || 'Update hoye geche!'); }
+  else { updateState = 'idle'; updDone = 0; updTotal = 0; refreshUpdateRow(); toast(msg || 'Update kora jayni.'); }
+};
+
+/* ---------- Settings (Admin Panel lives here) ---------- */
+function renderSettings(c){
+  var pinSet = !!store.get(K.pin);
+  c.innerHTML = subHeader('Settings', IC.gear, 'v' + APP_VERSION) +
+    '<button class="admin-entry" onclick="askPin()">' +
+      '<span class="gear">⚙️</span>' +
+      '<span><h3>Admin Panel</h3><p>' + (pinSet ? 'Post notices, routine, assignments, results, materials, PDF books & links. Download the full app or an update file.' : 'Tap here and enter the Admin PIN — only the admin knows it.') + '</p></span>' +
+      '<span class="go">›</span></button>' +
+    '<div class="card" style="padding:4px 15px">' +
+      '<div class="set-row"><div class="lft"><span class="set-ic" style="background:#ecfdf5">🌐</span><div><h4>Online Status</h4><p id="setOnlineTxt">' + (apiUrl ? (onlineOk ? '● Online — connected to the department server.' : 'Online address saved — connecting…') : 'Offline — showing content saved on this device.') + '</p></div></div></div>' +
+      '<button class="set-row" onclick="checkForAppUpdate()"><div class="lft"><span class="set-ic" style="background:#ede9fe">🔄</span><div><h4>App Update</h4><p id="updTxt">' + updateStatusText() + '</p><div class="upd-bar" id="updBar" style="display:none"><div class="upd-fill" id="updFill"></div></div></div></div><span class="chev">›</span></button>' +
+      '<button class="set-row" onclick="replaySplash()"><div class="lft"><span class="set-ic" style="background:#fffbeb">✨</span><div><h4>Replay Welcome Screen</h4><p>See the Zoology splash screen again.</p></div></div><span class="chev">›</span></button>' +
+      '<div class="set-row"><div class="lft"><span class="set-ic" style="background:#eff6ff">🎓</span><div><h4>Satkhira Government College</h4><p>Zoology Live App • App version: ' + APP_VERSION + '</p></div></div></div>' +
+    '</div>' +
+    '<p class="hint" style="text-align:center;padding:0 8px">Students never need a PIN. Only the admin uses the Admin Panel above.</p>';
+}
+function replaySplash(){
+  var s = document.getElementById('splash');
+  s.style.display = 'flex'; s.classList.remove('gone');
+  setTimeout(function(){ s.classList.add('gone'); setTimeout(function(){ s.style.display = 'none'; }, 550); }, 2000);
+}
+
+/* ---------- About / Contact / More ---------- */
+function renderAbout(c){
+  c.innerHTML = '<div class="card">' +
+    '<div style="display:flex;gap:12px;align-items:center;border-bottom:1px solid #f1f5f9;padding-bottom:13px;margin-bottom:12px">' +
+    '<span style="width:50px;height:50px;border-radius:15px;background:var(--navy-800);display:flex;align-items:center;justify-content:center;font-size:23px">🎓</span>' +
+    '<div><h3 style="font-size:16px;font-weight:900;color:var(--navy-900)">' + esc(aboutInfo.name || '') + '</h3><p style="font-size:12px;color:#b45309;font-weight:700">' + esc(aboutInfo.est || '') + '</p></div></div>' +
+    '<p style="font-size:12.5px;color:#475569;line-height:1.7"><strong>' + esc(aboutInfo.name || '') + '</strong> ' + esc(aboutInfo.text || '') + '</p>' +
+    '<div style="background:#f2f7ff;border-radius:13px;padding:13px;margin-top:12px"><h4 style="font-size:12.5px;font-weight:900;color:var(--navy-900);margin-bottom:7px">Zoology Live App Features:</h4>' +
+    '<ul style="font-size:12.5px;color:#334155;line-height:1.8;padding-left:17px">' + (aboutInfo.features || []).map(function(f){ return '<li>' + esc(f) + '</li>'; }).join('') + '</ul></div></div>';
+}
+function renderContact(c){
+  c.innerHTML = '<div class="card"><h3 style="font-size:15.5px;font-weight:900;color:var(--navy-900);border-bottom:1px solid #f1f5f9;padding-bottom:10px;margin-bottom:13px">Contact</h3>' +
+    '<div style="display:flex;gap:12px;align-items:flex-start"><span class="set-ic" style="background:#eff6ff;width:38px;height:38px;font-size:16px">📍</span><div><h4 style="font-size:12.5px;font-weight:800">Campus Address</h4><p style="font-size:12.5px;color:#64748b;line-height:1.6;margin-top:2px">' + esc(contactInfo.address || '').replace(/\n/g, '<br>') + '</p></div></div>' +
+    '<p class="hint" style="margin-top:14px">' + esc(contactInfo.info || '') + '</p></div>';
+}
+function renderMore(c){
+  c.innerHTML = '<div style="background:var(--navy-800);color:#fff;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);margin-bottom:12px"><h3 style="font-size:16px;font-weight:900">Student Quick Services</h3><p style="font-size:12px;color:#bfdbfe;margin-top:3px">Satkhira Government College • Zoology Department</p></div>' +
+    [['calculator','🧮','CGPA Calculator'],['links','🌐','Official Websites'],['pdfbooks','📕','PDF Books'],['settings','⚙️','App Settings & Admin Panel']].map(function(m){
+      return '<button class="row-card" style="width:100%;text-align:left" onclick="openModule(\'' + m[0] + '\')"><span style="font-size:13.5px;font-weight:800;color:var(--ink)"><span style="margin-right:9px">' + m[1] + '</span>' + m[2] + '</span><span style="color:#cbd5e1">›</span></button>';
+    }).join('') +
+    '<button class="row-card" style="width:100%;text-align:left" onclick="replaySplash()"><span style="font-size:13.5px;font-weight:800;color:var(--navy-800)"><span style="margin-right:9px">✨</span>Replay Welcome Splash Screen</span><span style="color:#cbd5e1">›</span></button>';
+}
+</script>
+<script>
+/* ================= PIN =================
+   PIN ekhon server-e check hoy (v1 lock — promanito pattern er motoi): phone e PIN dile app seta
+   department server er sathe miliye dekhe. Server na mille Admin Panel
+   khole na — tai je keu nijer phone e PIN bosiye ar admin hote
+   parbe na. PIN er asol copy sudhu server er Script Property te. */
+function askPin(){
+  if (adminAuthed){ openModule('admin'); return; }
+  document.getElementById('pinTitle').textContent = 'Admin Panel';
+  document.getElementById('pinSub').innerHTML = 'Enter the Admin PIN — <b>only the admin knows it</b>.<br>It is checked with the department server, so no one else can open the Admin Panel from their phone.';
+  document.getElementById('pinConfirmRow').style.display = 'none';
+  document.getElementById('pinGo').textContent = 'Open Admin Panel';
+  document.getElementById('pinErr').textContent = '';
+  document.getElementById('pinInput').value = ''; document.getElementById('pinConfirm').value = '';
+  document.getElementById('pinOverlay').classList.add('show');
+  setTimeout(function(){ document.getElementById('pinInput').focus(); }, 250);
+}
+function closePin(){ document.getElementById('pinOverlay').classList.remove('show'); }
+function submitPin(){
+  var v = document.getElementById('pinInput').value.trim();
+  var err = document.getElementById('pinErr');
+  if (v.length < 4){ err.textContent = 'PIN must be at least 4 digits.'; return; }
+  err.textContent = 'Checking PIN with the server…';
+  apiCheckPin(v).then(function(res){
+    if (res && res.ok && res.checked){
+      store.set(K.pin, v);
+      adminAuthed = true; closePin(); showToast('✅ Admin Panel unlocked'); openModule('admin');
+    } else {
+      err.textContent = 'Wrong PIN. Please try again.';
+    }
+  }).catch(function(){
+    err.textContent = 'Server-er sathe jogajog holo na — internet check kore abar try koro.';
+  });
+}
+document.getElementById('pinInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') submitPin(); });
+document.getElementById('pinConfirm').addEventListener('keydown', function(e){ if (e.key === 'Enter') submitPin(); });
+
+/* ================= online sync (Apps Script, JSONP) ================= */
+function b64encode(str){
+  return btoa(unescape(encodeURIComponent(str))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+var jsonpSeq = 0;
+function jsonp(url, timeoutMs){
+  return new Promise(function(resolve, reject){
+    var cb = '__szd_cb_' + (++jsonpSeq) + '_' + Date.now();
+    var s = document.createElement('script');
+    var done = false;
+    var timer = setTimeout(function(){ cleanup(); reject(new Error('timeout')); }, timeoutMs || 15000);
+    function cleanup(){ if (done) return; done = true; clearTimeout(timer); try{ delete window[cb]; }catch(e){ window[cb] = undefined; } if (s.parentNode) s.parentNode.removeChild(s); }
+    window[cb] = function(data){ cleanup(); resolve(data); };
+    s.onerror = function(){ cleanup(); reject(new Error('network')); };
+    s.src = url + (url.indexOf('?') === -1 ? '?' : '&') + 'cb=' + cb;
+    document.head.appendChild(s);
+  });
+}
+/* The live server speaks the shared department backend protocol:
+   write = GET ?w=<base64url JSON {action:'save', items:[...]}>
+   read  = GET ?action=get  ->  {ok, notice, items, updates}
+   Each item's full app record travels as JSON inside the server item's
+   `content` field, so every field (body, link, photo, PDF) survives the
+   round trip and EVERY notice stays listed — the server's single
+   `notice` string is never used for the Notice Board. */
+var serverV2 = false; // true once the server answers with the newest Code.gs (adds delete-for-everyone)
+function toServerItem(item){
+  var copy = {};
+  Object.keys(item).forEach(function(k){ copy[k] = item[k]; });
+  return { id: item.id, kind: item.kind || '', scope: item.scope || '',
+    title: item.title || '', type: item.type || '',
+    content: JSON.stringify(copy), date: fmtDate(item.ts || Date.now()) };
+}
+function fromServerItem(si){
+  if (si && si.content){
+    try { var full = JSON.parse(si.content); if (full && full.id && full.type) return full; } catch(e){}
+  }
+  return { id: si.id, type: si.type || '', title: si.title || '', sub: '', body: si.content || '', url: '', ts: Date.parse(si.date || '') || 0 };
+}
+function apiPing(){ return jsonp(apiUrl + (apiUrl.indexOf('?') === -1 ? '?' : '&') + 'action=ping', 12000); }
+/* Admin PIN server-e check: mille {ok:true, checked:true} */
+function apiCheckPin(pin){
+  return jsonp(apiUrl + (apiUrl.indexOf('?') === -1 ? '?' : '&') + 'action=checkpin&auth=' + encodeURIComponent(pin), 15000);
+}
+/* Server 'unauthorized' bolle (PIN bodle geche ba bhul) Admin lock kore dao */
+function onUnauthorized(){
+  if (adminAuthed){ adminAuthed = false; showToast('🔒 PIN thik nei — Admin Panel abar khulo'); }
+}
+/* Prottek save/delete er sathe PIN (auth) jay — server na mille kichu lekhe na */
+function apiPush(item){
+  var payload = b64encode(JSON.stringify({ action:'save', auth: store.get(K.pin) || '', items:[toServerItem(item)] }));
+  return jsonp(apiUrl + (apiUrl.indexOf('?') === -1 ? '?' : '&') + 'w=' + payload, 20000).then(function(r){ if (r && r.error === 'unauthorized') onUnauthorized(); return r; });
+}
+function apiDelete(id){
+  var payload = b64encode(JSON.stringify({ action:'del', auth: store.get(K.pin) || '', id:id }));
+  return jsonp(apiUrl + (apiUrl.indexOf('?') === -1 ? '?' : '&') + 'w=' + payload, 20000).then(function(r){ if (r && r.error === 'unauthorized') onUnauthorized(); return r; });
+}
+function apiChangeSecret(newPin){
+  var payload = b64encode(JSON.stringify({ action:'changesecret', auth: store.get(K.pin) || '', newSecret: newPin }));
+  return jsonp(apiUrl + (apiUrl.indexOf('?') === -1 ? '?' : '&') + 'w=' + payload, 20000);
+}
+function apiPull(){
+  return jsonp(apiUrl + (apiUrl.indexOf('?') === -1 ? '?' : '&') + 'action=get', 20000);
+}
+var syncing = false;
+function syncNow(silent){
+  if (!apiUrl || syncing) return Promise.resolve();
+  syncing = true;
+  return apiPull().then(function(res){
+    if (res && res.ok && Array.isArray(res.items)){
+      if (res.app) serverV2 = true;
+      var localById = {};
+      items.forEach(function(i){ localById[i.id] = i; });
+      var serverIds = {};
+      res.items.forEach(function(raw){
+        var si = fromServerItem(raw || {});
+        if (!si || !si.id || tombstones.indexOf(si.id) !== -1) return;
+        if (si.type === 'download'){ // download-counter records are stats, not content
+          if (!serverDownloads.some(function(s){ return s.id === si.id; })) serverDownloads.push(si);
+          return;
+        }
+        serverIds[si.id] = true;
+        si.synced = true;
+        localById[si.id] = si; // server copy wins for synced items
+      });
+      var merged = [];
+      Object.keys(localById).forEach(function(id){
+        var it = localById[id];
+        if (tombstones.indexOf(id) !== -1) return;
+        // Server theke muche geche kintu ei phone e ekhono ache (onno
+        // phone theke delete, ba purono APK r baked data) — ekhan
+        // thekeo soriye dao, na hole delete kokhono sobar kache
+        // pouchabe na. Offline e post kora (synced=false) item
+        // thakbe — ota ektu porei server e pathano hobe.
+        if (it.synced && !serverIds[id]) return;
+        merged.push(it);
+      });
+      items = merged; saveItems();
+      applyInfoItems(); /* a synced Contact/About edit updates those pages */
+      onlineOk = true;
+      lastSyncTxt = new Date().toLocaleTimeString([], { hour:'numeric', minute:'2-digit' });
+      // push anything local that the server does not have yet
+      var pending = items.filter(function(i){ return !i.synced && !serverIds[i.id]; });
+      var chain = Promise.resolve();
+      pending.forEach(function(p){
+        chain = chain.then(function(){ return apiPush(p).then(function(r){ if (r && r.ok){ p.synced = true; saveItems(); } }).catch(function(){}); });
+      });
+      return chain;
+    }
+    onlineOk = false;
+  }).catch(function(){ onlineOk = false; }).then(function(){
+    syncing = false;
+    renderHomeBits();
+    renderDlStats();
+    flushDlQueue();
+    var st = document.getElementById('setOnlineTxt');
+    if (st) st.textContent = onlineOk ? '● Online — connected to the department server.' : 'Online address saved — could not reach the server. Check internet and try again.';
+    var warn = document.getElementById('admServerWarn');
+    if (warn) warn.style.display = (apiUrl && onlineOk && !serverV2) ? 'block' : 'none';
+    var adm = document.getElementById('admOnlineStatus');
+    if (adm && apiUrl && onlineOk) adm.textContent = '● Online — connected' + (serverV2 ? '' : ' (older server script)');
+  });
+}
+setInterval(function(){ syncNow(true); }, 30000);
+
+/* ================= download counter =================
+   Every full-app / update-file download tapped inside the app is logged to the
+   server through the same JSONP ?w= save path as posts, as an item with
+   type 'download' (kind 'download', scope 'full' | 'update'). The records are
+   stats only: syncNow keeps them out of the content items, and the Admin Panel
+   reads them back from the server (plus this device's not-yet-sent queue). */
+var serverDownloads = [];
+var dlQueue = lsGet('szd_dlq_v1', []);
+var lastDlTap = {};
+function dlAll(){
+  var byId = {}, out = [];
+  serverDownloads.concat(dlQueue).forEach(function(r){
+    if (r && r.id && !byId[r.id]){ byId[r.id] = 1; out.push(r); }
+  });
+  return out.sort(function(a, b){ return (b.ts || 0) - (a.ts || 0); });
+}
+function logDownload(scope){
+  var now = Date.now();
+  if (lastDlTap[scope] && now - lastDlTap[scope] < 3000) return; // ignore rapid double-taps
+  lastDlTap[scope] = now;
+  var rec = { id: uid(), type:'download', kind:'download', scope: scope,
+    title: scope === 'full' ? 'Full app (index.html) download' : 'Update file download', ts: now, synced: false };
+  dlQueue.push(rec); lsSet('szd_dlq_v1', dlQueue);
+  renderDlStats();
+  if (apiUrl){
+    apiPush(rec).then(function(r){
+      if (r && r.ok){
+        dlQueue = dlQueue.filter(function(q){ return q.id !== rec.id; });
+        lsSet('szd_dlq_v1', dlQueue);
+        if (!serverDownloads.some(function(s){ return s.id === rec.id; })) serverDownloads.push(rec);
+        renderDlStats();
+      }
+    }).catch(function(){});
+  }
+}
+function flushDlQueue(){
+  if (!apiUrl || !dlQueue.length) return;
+  var chain = Promise.resolve();
+  dlQueue.slice().forEach(function(rec){
+    chain = chain.then(function(){
+      return apiPush(rec).then(function(r){
+        if (r && r.ok){
+          dlQueue = dlQueue.filter(function(q){ return q.id !== rec.id; });
+          lsSet('szd_dlq_v1', dlQueue);
+          if (!serverDownloads.some(function(s){ return s.id === rec.id; })) serverDownloads.push(rec);
+        }
+      }).catch(function(){});
+    });
+  });
+  chain.then(function(){ renderDlStats(); });
+}
+function dlStatBox(n, label){
+  return '<div style="flex:1;background:var(--blue-soft);border-radius:13px;padding:11px 4px"><div style="font-size:21px;font-weight:900;color:var(--navy-900)">' + n + '</div><div style="font-size:10.5px;font-weight:700;color:#475569">' + label + '</div></div>';
+}
+function renderDlStats(){
+  var el = document.getElementById('dlStats');
+  if (!el) return;
+  var all = dlAll();
+  var full = all.filter(function(r){ return r.scope === 'full'; }).length;
+  var upd = all.filter(function(r){ return r.scope === 'update'; }).length;
+  var h = '<div style="display:flex;gap:9px;text-align:center;margin-bottom:11px">' +
+    dlStatBox(all.length, 'Total downloads') + dlStatBox(full, 'Full app') + dlStatBox(upd, 'Update file') + '</div>';
+  if (!all.length){
+    h += '<p class="hint">No downloads counted yet. When someone taps a download button inside this app, it is counted here automatically.</p>';
+  } else {
+    h += all.slice(0, 10).map(function(r){
+      return '<div class="manage-row" style="box-shadow:none;margin-bottom:6px"><span class="type-tag">' + (r.scope === 'full' ? 'FULL APP' : 'UPDATE') + '</span>' +
+        '<div class="mt"><h5>' + (r.scope === 'full' ? 'Full app (index.html)' : 'Update file') + '</h5>' +
+        '<p>' + fmtDate(r.ts) + ' • ' + new Date(r.ts).toLocaleTimeString([], { hour:'numeric', minute:'2-digit' }) + '</p></div></div>';
+    }).join('');
+  }
+  h += '<p class="hint" style="margin-top:9px">শুধুমাত্র app-এর ভিতর থেকে download করলেই এখানে গণনা হয় — বাইরে থেকে copy করা file গণনা হয় না।</p>';
+  el.innerHTML = h;
+}
+
+/* ================= admin: add / delete ================= */
+function addItem(item){
+  item.id = uid(); item.ts = Date.now(); item.synced = false;
+  items.push(item); saveItems();
+  manageFilter = item.type; /* after posting, Manage Content shows that type so the new post is right there */
+  if (apiUrl){
+    apiPush(item).then(function(r){
+      if (r && r.ok){ item.synced = true; saveItems(); showToast('✅ Posted online — students will see it now'); }
+      else showToast('Saved on this phone, but the server did not confirm. It will retry automatically.');
+      renderAdmin(document.getElementById('view-dynamic'));
+    }).catch(function(){
+      showToast('Saved on this phone. No internet — it will post automatically when you are back online.');
+      renderAdmin(document.getElementById('view-dynamic'));
+    });
+  } else {
+    showToast('✅ Saved on this phone. Connect online (Admin Panel → Online Connect) to publish to all students.');
+    renderAdmin(document.getElementById('view-dynamic'));
+  }
+}
+function deleteItem(id){
+  if (tombstones.indexOf(id) === -1){ tombstones.push(id); saveTomb(); }
+  items = items.filter(function(i){ return i.id !== id; }); saveItems();
+  renderAdmin(document.getElementById('view-dynamic'));
+  renderHomeBits();
+  if (apiUrl){
+    apiDelete(id).then(function(r){
+      if (r && r.ok) showToast('🗑️ Deleted — removed from the server for everyone');
+      else showToast('Deleted on this phone only. The server is running the older script, so students may still see it — update Code.gs once (Admin Panel → Setup Guide) so delete removes it for everyone.');
+    }).catch(function(){ showToast('Deleted on this phone; server delete will be retried on next sync'); });
+  }
+  else showToast('🗑️ Deleted');
+}
+
+/* ---------- Contact & About pages: save as a synced record (no push sent) ---------- */
+function saveInfoItem(type, id, title, data){
+  var rec = { id:id, type:type, title:title, sub:'', body: JSON.stringify(data), url:'', ts: Date.now(), synced:false };
+  var found = false;
+  items.forEach(function(it, ix){ if (it.id === id){ items[ix] = rec; found = true; } });
+  if (!found) items.push(rec);
+  saveItems();
+  if (type === 'contact'){ contactInfo = { address:data.address, info:data.info, ts:rec.ts }; lsSet(K.contact, contactInfo); }
+  if (type === 'about'){ aboutInfo = { name:data.name, est:data.est, text:data.text, features:data.features, ts:rec.ts }; lsSet(K.about, aboutInfo); }
+  if (apiUrl){
+    apiPush(rec).then(function(r){
+      if (r && r.ok){ rec.synced = true; saveItems(); showToast('✅ Saved — students will see it after their next sync'); }
+      else showToast('Saved on this phone, but the server did not confirm. It will retry automatically.');
+      renderAdmin(document.getElementById('view-dynamic'));
+    }).catch(function(){ showToast('Saved on this phone. No internet — it will post automatically when you are back online.'); renderAdmin(document.getElementById('view-dynamic')); });
+  } else {
+    showToast('✅ Saved on this phone. Connect online (Admin Panel → Online Connect) to publish to all students.');
+    renderAdmin(document.getElementById('view-dynamic'));
+  }
+}
+function saveContactInfo(){
+  var a = document.getElementById('ctAddress'), b = document.getElementById('ctInfo');
+  if (!a || !b) return;
+  saveInfoItem('contact', 'contact-info', 'Contact info', { address: (a.value.trim() || DEFAULT_CONTACT.address), info: (b.value.trim() || DEFAULT_CONTACT.info) });
+}
+function saveAboutInfo(){
+  var n = document.getElementById('abName'), e = document.getElementById('abEst'), t = document.getElementById('abText'), f = document.getElementById('abFeatures');
+  if (!n || !e || !t || !f) return;
+  var feats = f.value.split('\n').map(function(s){ return s.trim(); }).filter(function(s){ return s; });
+  saveInfoItem('about', 'about-info', 'About info', { name: (n.value.trim() || DEFAULT_ABOUT.name), est: (e.value.trim() || DEFAULT_ABOUT.est), text: (t.value.trim() || DEFAULT_ABOUT.text), features: (feats.length ? feats : DEFAULT_ABOUT.features) });
+}
+
+/* file reading: photos compressed for the Sheet cell limit; PDFs kept if small */
+function readAdminFile(input, progEl, cb){
+  var f = input.files && input.files[0];
+  if (!f){ cb(null); return; }
+  progEl.style.display = 'block'; progEl.textContent = 'Reading file…';
+  var reader = new FileReader();
+  reader.onload = function(){
+    var dataUrl = String(reader.result);
+    if (f.type.indexOf('image/') === 0){
+      var img = new Image();
+      img.onload = function(){
+        var scale = 1, w = img.width, h = img.height;
+        var canvas = document.createElement('canvas'), out = '';
+        for (var step = 0; step < 6; step++){
+          var tw = Math.round(w * scale), th = Math.round(h * scale);
+          canvas.width = tw; canvas.height = th;
+          canvas.getContext('2d').drawImage(img, 0, 0, tw, th);
+          out = canvas.toDataURL('image/jpeg', 0.72);
+          if (out.length <= 44000) break;
+          scale *= 0.7;
+        }
+        progEl.textContent = '';
+        if (out.length > 44000){ showToast('ছবিটি অনেক বড় — ছোট ছবি দিন, অথবা লিংক ব্যবহার করুন (Photo too large even after compression)'); cb(null); return; }
+        cb({ data: out, size: Math.round(out.length / 1024) + ' KB' });
+      };
+      img.onerror = function(){ progEl.textContent = ''; showToast('Could not read that image'); cb(null); };
+      img.src = dataUrl;
+    } else {
+      progEl.textContent = '';
+      if (dataUrl.length > 45000){
+        showToast('⚠️ এই PDF টি অনেক বড়, তাই সরাসরি app-এ রাখা যাবে না। PDF টি Google Drive-এ আপলোড করে তার লিংকটি নিচের "Or paste a link" ঘরে দিন। (PDF too large — upload it to Google Drive and paste the link instead.)');
+        cb(null); return;
+      }
+      cb({ data: dataUrl, size: (f.size / 1024).toFixed(0) + ' KB' });
+    }
+  };
+  reader.onerror = function(){ progEl.textContent = ''; showToast('Could not read that file'); cb(null); };
+  reader.readAsDataURL(f);
+}
+
+/* ================= admin panel ================= */
+var adminTab = 'notice';
+var manageFilter = 'all'; /* Manage Content filter: 'all' or one type — set to the posted type after each post */
+var TYPE_LABEL = { notice:'Notice', routine:'Routine', assignment:'Assignment', result:'Result', material:'Material', pdfbook:'PDF Book', link:'Link' };
+function renderAdmin(c){
+  if (!adminAuthed){ c.innerHTML = subHeader('Admin Panel') + emptyState('🔒','Admin only','Go to Settings and tap Admin Panel, then enter your PIN.'); return; }
+  var counts = {};
+  Object.keys(TYPE_LABEL).forEach(function(t){ counts[t] = byType(t).length; });
+  var h = subHeader('Admin Panel', '', 'Admin');
+  /* --- Online Connect --- */
+  h += '<div class="sec-title">🌐 Online Connect (Apps Script)</div><div class="card">' +
+    '<p class="hint" style="margin-bottom:9px">Status: <b id="admOnlineStatus">' + (apiUrl ? (onlineOk ? '● Online — connected' : 'Address saved — connecting…') : 'Not connected yet') + '</b></p>' +
+    '<label class="fl">Apps Script Web App URL (ends with /exec)</label>' +
+    '<input class="inp" id="apiUrlInput" placeholder="https://script.google.com/macros/s/…/exec" value="' + esc(apiUrl) + '">' +
+    '<div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-navy btn-sm" style="flex:1" onclick="saveApiUrl()">Save & Connect</button>' +
+    '<button class="btn btn-ghost btn-sm" onclick="testApi()">Test</button></div>' +
+    '<p class="hint" id="admServerWarn" style="display:' + (apiUrl && onlineOk && !serverV2 ? 'block' : 'none') + ';margin-top:9px;color:#b45309;font-weight:700">⚠️ Server script is the older version: posting works and reaches everyone, but Delete removes an item only from this phone. To delete for everyone, paste the newest Code.gs from the Setup Guide below into Apps Script and choose Deploy → Manage deployments → New version — the link stays the same.</p>' +
+    '<p class="hint" style="margin-top:9px">One-time setup: follow the Setup Guide at the bottom of this panel. After that, everything you post here reaches students automatically (internet needed; the app checks every 30 seconds).</p></div>';
+  /* --- Post new --- */
+  h += '<div class="sec-title">✍️ Post New</div><div class="card">' +
+    '<div class="seg">' + Object.keys(TYPE_LABEL).map(function(t){
+      return '<button class="' + (adminTab === t ? 'on' : '') + '" onclick="adminTab=\'' + t + '\';renderAdmin(document.getElementById(\'view-dynamic\'))">' + TYPE_LABEL[t] + '</button>';
+    }).join('') + '</div><div id="adminForm">' + adminFormHtml() + '</div></div>';
+  /* --- Contact & About pages (editable here, synced to all students) --- */
+  h += '<div class="sec-title">📍 Contact Page (editable)</div><div class="card">' +
+    '<label class="fl">Campus Address</label><textarea class="inp" id="ctAddress" rows="3">' + esc(contactInfo.address || '') + '</textarea>' +
+    '<label class="fl" style="margin-top:10px">Info text (under the address)</label><textarea class="inp" id="ctInfo" rows="3">' + esc(contactInfo.info || '') + '</textarea>' +
+    '<button class="btn btn-navy btn-sm" style="margin-top:10px" onclick="saveContactInfo()">💾 Save Contact Page</button>' +
+    '<p class="hint" style="margin-top:8px">Saves on this phone and posts to the department server — every student sees the new address after their next sync (about 30 seconds). No notification is sent.</p></div>';
+  h += '<div class="sec-title">ℹ️ About Page (editable)</div><div class="card">' +
+    '<label class="fl">College / department name</label><input class="inp" id="abName" value="' + esc(aboutInfo.name || '') + '">' +
+    '<label class="fl" style="margin-top:10px">Department line</label><input class="inp" id="abEst" value="' + esc(aboutInfo.est || '') + '">' +
+    '<label class="fl" style="margin-top:10px">About text</label><textarea class="inp" id="abText" rows="4">' + esc(aboutInfo.text || '') + '</textarea>' +
+    '<label class="fl" style="margin-top:10px">Features (one per line)</label><textarea class="inp" id="abFeatures" rows="4">' + esc((aboutInfo.features || []).join('\n')) + '</textarea>' +
+    '<button class="btn btn-navy btn-sm" style="margin-top:10px" onclick="saveAboutInfo()">💾 Save About Page</button>' +
+    '<p class="hint" style="margin-top:8px">Saves on this phone and posts to the department server — every student sees it after their next sync. No notification is sent.</p></div>';
+  /* --- Manage: separated by type so an old post is easy to find and delete --- */
+  var totalVisible = items.filter(function(i){ return tombstones.indexOf(i.id) === -1 && i.type !== 'contact' && i.type !== 'about'; }).length;
+  h += '<div class="sec-title">🗂️ Manage Content (' + totalVisible + ')</div>';
+  h += '<div class="seg">' + '<button class="' + (manageFilter === 'all' ? 'on' : '') + '" onclick="manageFilter=\'all\';renderAdmin(document.getElementById(\'view-dynamic\'))">All (' + totalVisible + ')</button>' + Object.keys(TYPE_LABEL).map(function(t){
+    return '<button class="' + (manageFilter === t ? 'on' : '') + '" onclick="manageFilter=\'' + t + '\';renderAdmin(document.getElementById(\'view-dynamic\'))">' + TYPE_LABEL[t] + ' (' + counts[t] + ')</button>';
+  }).join('') + '</div>';
+  var sorted = items.filter(function(i){ return tombstones.indexOf(i.id) === -1 && i.type !== 'contact' && i.type !== 'about' && (manageFilter === 'all' || i.type === manageFilter); }).sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+  if (!sorted.length) h += manageFilter === 'all' ? emptyState('📭','Nothing posted yet','Use “Post New” above to add your first notice, routine, assignment, result, material, book or link.') : emptyState('📭','No ' + TYPE_LABEL[manageFilter] + ' yet','Post one from “Post New” above, or tap All to see everything.');
+  else h += sorted.map(function(it){
+    return '<div class="manage-row"><span class="type-tag">' + (TYPE_LABEL[it.type] || it.type) + '</span>' +
+      '<div class="mt"><h5>' + esc(it.title) + '</h5><p>' + fmtDate(it.ts) + (it.synced ? ' • online ✓' : (apiUrl ? ' • on this phone — will post when online' : ' • on this phone')) + '</p></div>' +
+      '<button class="del-btn" onclick="deleteItem(\'' + it.id + '\')" aria-label="Delete">' + IC.trash + '</button></div>';
+  }).join('');
+  /* --- Download stats --- */
+  h += '<div class="sec-title">📊 App Downloads</div><div class="card"><div id="dlStats"></div></div>';
+  /* --- Downloads --- */
+  h += '<div class="sec-title">⬇️ Downloads</div>' +
+    '<button class="btn btn-green" onclick="downloadFullApp()">⬇️ Download the Full App (index.html)</button>' +
+    '<p class="hint" style="margin:8px 2px 13px">One complete file with everything you have posted baked in — use it to make the APK or to give the whole app to anyone. The Admin PIN is <b>not</b> inside it — it is checked with the department server.</p>' +
+    '<button class="btn btn-soft" onclick="downloadUpdateFile()">⬇️ Download update file only — not the app itself</button>' +
+    '<p class="hint" style="margin:8px 2px 13px">Only the new posts — for students to import into an app they already have. This file alone is NOT the app.</p>';
+  /* --- Change PIN --- */
+  h += '<div class="sec-title">🔑 Admin PIN</div><div class="card">' +
+    '<label class="fl">New PIN (at least 4 digits)</label><input class="inp" id="newPin" type="password" inputmode="numeric" placeholder="••••">' +
+    '<button class="btn btn-soft" style="margin-top:10px" onclick="changePin()">Change PIN</button>' +
+    '<p class="hint" style="margin-top:8px">The PIN lives on the department server. Change it here and it changes everywhere — next time you open the Admin Panel, enter the new PIN.</p></div>';
+  /* --- Setup guide --- */
+  h += '<div class="sec-title">📖 Online Setup Guide (একবারই করতে হয়)</div><div class="card">' +
+    '<ol class="guide-steps">' +
+    '<li>আপনার Gmail দিয়ে <b>drive.google.com</b>-এ যান → New → Google Sheets → নাম দিন: <b>Satkhira Zoology Department Database</b>। (অন্য কোনো app-এর Sheet না — এটা সম্পূর্ণ নতুন Sheet হবে।)</li>' +
+    '<li>Sheet-এ উপরের মেনু থেকে <b>Extensions → Apps Script</b> খুলুন।</li>' +
+    '<li>সেখানে আগে থেকে থাকা সব কোড মুছে ফেলে, নিচের <b>Copy Code</b> চেপে পুরো Code.gs কপি করে পেস্ট করুন, তারপর Save (💾) করুন।</li>' +
+    '<li><b>Deploy → New deployment → Web app</b> সিলেক্ট করুন।</li>' +
+    '<li>"Execute as" দিন <b>Me</b>, আর "Who has access" দিন <b>Anyone</b> — তারপর Deploy চাপুন ও permission চাইলে Allow করুন।</li>' +
+    '<li>যে লিংকটি পাবেন (শেষে <b>/exec</b> আছে) সেটি কপি করুন।</li>' +
+    '<li>এই Admin Panel-এর একদম উপরে <b>Online Connect</b> ঘরে লিংকটি পেস্ট করে <b>Save &amp; Connect</b> চাপুন। ● Online দেখলেই বুঝবেন হয়ে গেছে।</li>' +
+    '<li>এবার একটি test notice পোস্ট করে দেখুন — তা এই app-এ একবারই দেখা যাবে এবং Sheet-এর <b>Data</b> tab-এও জমা হবে। পরের প্রতিটি আপডেটের জন্য আবার Deploy করতে হলে <b>Manage deployments → Edit → New version</b> দেবেন — লিংক একই থাকবে।</li>' +
+    '</ol>' +
+    '<div class="codebox" id="codeGsBox">' + esc(CODE_GS) + '</div>' +
+    '<button class="btn btn-blue" onclick="copyCodeGs()">📋 Copy Code.gs</button></div>';
+  /* --- Lock --- */
+  h += '<button class="btn btn-soft" style="margin-top:16px" onclick="adminAuthed=false;switchTab(\'home\');showToast(\'Admin Panel locked\')">🔒 Lock Admin Panel</button>';
+  c.innerHTML = h;
+  renderDlStats();
+  if (apiUrl) syncNow(true); // refresh the download counts from the server
+}
+function adminFormHtml(){
+  var t = adminTab, f = '';
+  if (t === 'notice'){
+    f = '<div class="frow"><label class="fl">Notice title *</label><input class="inp" id="f_title" placeholder="e.g. Class Routine for 2nd Year (Zoology) has been published"></div>' +
+      '<div class="frow"><label class="fl">Category</label><select class="inp" id="f_sub"><option>Academic</option><option>Exam</option><option>Event</option><option>General</option><option>Urgent</option></select></div>' +
+      '<div class="frow"><label class="fl">Details</label><textarea class="inp" id="f_body" placeholder="Write the full notice here…"></textarea></div>';
+  } else if (t === 'routine'){
+    f = '<div class="grid2"><div class="frow"><label class="fl">Day *</label><select class="inp" id="f_day">' + DAYS.map(function(d){ return '<option>' + d + '</option>'; }).join('') + '</select></div>' +
+      '<div class="frow"><label class="fl">Time *</label><input class="inp" id="f_time" placeholder="09:00 - 09:45"></div></div>' +
+      '<div class="frow"><label class="fl">Subject (with code) *</label><input class="inp" id="f_title" placeholder="e.g. Animal Diversity-II"></div>' +
+      '<div class="grid2"><div class="frow"><label class="fl">Teacher</label><input class="inp" id="f_sub" placeholder="Teacher name"></div>' +
+      '<div class="frow"><label class="fl">Room / Lab</label><input class="inp" id="f_body" placeholder="e.g. Room 204"></div></div>';
+  } else if (t === 'assignment'){
+    f = '<div class="frow"><label class="fl">Subject *</label><input class="inp" id="f_sub" placeholder="e.g. Zoology"></div>' +
+      '<div class="frow"><label class="fl">Assignment title *</label><input class="inp" id="f_title" placeholder="e.g. Practical Report 04: Animal Diversity"></div>' +
+      '<div class="frow"><label class="fl">Link (optional) — Google Drive / website</label><input class="inp" id="f_url" placeholder="https://drive.google.com/…"></div>' +
+      '<div class="frow"><label class="fl">Due date</label><input class="inp" id="f_body" type="date"></div>';
+  } else if (t === 'result'){
+    f = '<div class="frow"><label class="fl">Result title *</label><input class="inp" id="f_title" placeholder="e.g. 4th Semester Final Result Published"></div>' +
+      '<div class="frow"><label class="fl">Semester / session</label><input class="inp" id="f_sub" placeholder="e.g. 2nd Year • Final"></div>' +
+      '<div class="frow"><label class="fl">Link (optional) — result PDF / university page</label><input class="inp" id="f_url" placeholder="https://drive.google.com/…"></div>' +
+      '<div class="frow"><label class="fl">Note (optional)</label><textarea class="inp" id="f_body" placeholder="Anything students should know about this result…"></textarea></div>';
+  } else if (t === 'material' || t === 'pdfbook'){
+    f = '<div class="frow"><label class="fl">' + (t === 'pdfbook' ? 'Book title *' : 'Material title *') + '</label><input class="inp" id="f_title" placeholder="' + (t === 'pdfbook' ? 'e.g. Animal Diversity-II' : 'e.g. Hand Notes (Ch 1-6)') + '"></div>' +
+      '<div class="frow"><label class="fl">' + (t === 'pdfbook' ? 'Subject code / author' : 'Teacher / note') + '</label><input class="inp" id="f_sub" placeholder="' + (t === 'pdfbook' ? 'e.g. Course code' : 'e.g. Lecture Sheet') + '"></div>' +
+      '<div class="frow"><label class="fl">Attach a file (photo or small PDF)</label><div class="file-pick"><input type="file" id="f_file" accept="image/*,application/pdf"></div><p class="prog" id="f_prog"></p></div>' +
+      '<div class="frow"><label class="fl">…or paste a link instead (Google Drive / website)</label><input class="inp" id="f_url" placeholder="https://drive.google.com/…"></div>';
+  } else if (t === 'link'){
+    f = '<div class="frow"><label class="fl">Link name *</label><input class="inp" id="f_title" placeholder="e.g. University Result Portal"></div>' +
+      '<div class="frow"><label class="fl">Web address (URL) *</label><input class="inp" id="f_url" placeholder="https://…"></div>' +
+      '<div class="frow"><label class="fl">Short description</label><input class="inp" id="f_sub" placeholder="What is this link for?"></div>';
+  }
+  return f + '<button class="btn btn-navy" onclick="submitAdminForm()">➕ Post ' + TYPE_LABEL[t] + '</button>';
+}
+function val(id){ var e = document.getElementById(id); return e ? e.value.trim() : ''; }
+function submitAdminForm(){
+  var t = adminTab;
+  var item = { type:t, title:val('f_title'), sub:val('f_sub'), body:val('f_body'), url:val('f_url') };
+  if (t === 'routine'){ item.day = val('f_day'); item.time = val('f_time'); if (!item.title || !item.time){ showToast('Subject and time are required'); return; } addItem(item); return; }
+  if (t === 'assignment'){ if (!item.title){ showToast('Assignment title is required'); return; } addItem(item); return; }
+  if (t === 'result'){ if (!item.title){ showToast('Result title is required'); return; } addItem(item); return; }
+  if (t === 'link'){ if (!item.title || !item.url){ showToast('Link name and URL are required'); return; } addItem(item); return; }
+  if (t === 'notice'){ if (!item.title){ showToast('Notice title is required'); return; } addItem(item); return; }
+  // material / pdfbook: maybe a file
+  if (!item.title){ showToast('Title is required'); return; }
+  var fileInput = document.getElementById('f_file');
+  if (fileInput && fileInput.files && fileInput.files[0]){
+    readAdminFile(fileInput, document.getElementById('f_prog'), function(res){
+      if (res){ item.data = res.data; item.size = res.size; }
+      if (!item.data && !item.url){ showToast('Add a file or paste a link first'); return; }
+      addItem(item);
+    });
+  } else {
+    if (!item.url){ showToast('Attach a file or paste a link first'); return; }
+    addItem(item);
+  }
+}
+function saveApiUrl(){
+  var v = document.getElementById('apiUrlInput').value.trim();
+  if (v && v.indexOf('script.google') === -1){ showToast('That does not look like an Apps Script /exec link'); return; }
+  apiUrl = v; store.set(K.api, v); onlineOk = false;
+  showToast(v ? 'Online address saved — connecting…' : 'Online address removed');
+  renderAdmin(document.getElementById('view-dynamic'));
+  syncNow(false);
+}
+function testApi(){
+  if (!apiUrl){ showToast('Paste the /exec link first, then tap Save & Connect'); return; }
+  showToast('Testing connection…');
+  apiPing().then(function(r){
+    if (r && r.ok){ onlineOk = true; if (r.app) serverV2 = true; showToast(serverV2 ? '✅ Connection OK — latest server, posts and delete work for everyone' : '✅ Connection OK — posts reach all students. (Older server script: delete-for-everyone needs the one-time Code.gs update in the Setup Guide below.)'); syncNow(false); }
+    else showToast('The server answered but not with OK. Check the Setup Guide steps.');
+    renderAdmin(document.getElementById('view-dynamic'));
+  }).catch(function(){ onlineOk = false; showToast('❌ Could not reach the server. Check the link and your internet.'); });
+}
+function changePin(){
+  var v = document.getElementById('newPin').value.trim();
+  if (v.length < 4){ showToast('PIN must be at least 4 digits'); return; }
+  showToast('Changing PIN on the server…');
+  apiChangeSecret(v).then(function(r){
+    if (r && r.ok && r.changed){
+      store.set(K.pin, v);
+      document.getElementById('newPin').value = '';
+      showToast('✅ Admin PIN changed');
+    } else {
+      showToast('❌ PIN bodlano jayni — abar try koro');
+    }
+  }).catch(function(){ showToast('❌ Server-er sathe jogajog holo na'); });
+}
+function copyCodeGs(){
+  function done(){ showToast('📋 Code.gs copied — paste it in Apps Script'); }
+  if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(CODE_GS).then(done).catch(function(){ fallbackCopy(); }); }
+  else fallbackCopy();
+  function fallbackCopy(){
+    var ta = document.createElement('textarea'); ta.value = CODE_GS; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e){ showToast('Copy failed — long-press the code box to copy manually'); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* ================= Code.gs (setup guide) ================= */
+var CODE_GS = [
+"/**",
+" * Satkhira Zoology Department Live App — Code.gs (v1)",
+" * Ekta Google Sheet = tomar online database.",
+" * ALADA Sheet / ALADA deployment — onno kono app er Sheet er sathe",
+" * er kono somporko nei — eta sompurno notun Sheet/deployment. Sheet 4 ta:",
+" *   Data    — sob item (notice, routine, assignment, material, book, link)",
+" *   Notice  — notice board er latest notice",
+" *   Updates — ki notun elo tar list (Class Updates / announcement)",
+" *   Tokens  — student der phone er FCM token (push pathanor thikana)",
+" * Item akritite thake:",
+" *   {id, kind, scope, title, type, content, date}",
+" *   kind: notice | routine | assignment | material | book | link | update",
+" *   scope: routine hole din (Sunday/Monday/...), onno khetre '' ba subject",
+" *   content: JSON string — jemon routine hole",
+" *     {time, subject, room, teacher}, notice hole {category, details},",
+" *     assignment hole {subject, due, status}, book hole {code, size, url},",
+" *     material hole {by, note, url}, link hole {url, desc}",
+" * Deploy > Manage deployments > New version korlei cholbe —",
+" * eki /exec URL thakbe, notun deploy lagbe na.",
+" * v1: promanito live-app backend pattern theke notun kore banano — eki actions (ping/save/",
+" * delete/announce/get/checkpin/changesecret/token/testpush), eki JSONP GET ?w= +",
+" * ?cb= protocol, eki server PIN lock (ADMIN_SECRET Script Property).",
+" * v8: SERVER LOCK — ekhon theke Admin PIN server eo check hoy.",
+" * Age PIN shudhu phone er vitore thakto, tai je keu app install",
+" * kore nijer phone e PIN bosiye Admin Panel khulte parto ar post/",
+" * delete korte parto. Ekhon save / delete / announce / testpush —",
+" * ei sob lekha kajer jonno body te `auth` (Admin PIN) lagbe, ar",
+" * server seta Script Property ADMIN_SECRET er sathe miliye dekhe.",
+" * Na mille {ok:false, error:'unauthorized'} fire ashe, kichu lekha",
+" * hoy na. Porar kaj (get/ping) ar token save ager motoi khola —",
+" * student ra porte parbe, kintu likhte parbe na. Download record",
+" * (kind AND type — duitai 'download') auth charai save hoy, jate",
+" * download counter ta chalu thake. Notun action:",
+" *   checkpin     — {auth} mille {ok:true, checked:true}",
+" *   changesecret — {auth: purono PIN, newSecret: notun PIN}",
+" * PIN er value code e kokhono likhbe na — sudhu Script Property",
+" * ADMIN_SECRET e bosabe (Project Settings > Script Properties).",
+" * Property na bosano thakle sob lekha kaj bondho thakbe (fail-closed).",
+" * v7: dui asol bug thik kora —",
+" * (1) Admin theke notice dile push jeto na: app item pathay",
+" * type:'notice' diye, kind chara; server sudhu kind==='notice'",
+" * dekhchilo, tai kokhono push hoto na. Ekhon type BA kind —",
+" * je kono ekta notice/routine/assignment/result/material/book",
+" * holei notun post e ekta push jay (details/body/text theke body).",
+" * (2) Delete sudhu prothom row ta muchto — eki id r duplicate",
+" * row thakle ekta theke jeto. Ekhon delete sob row muche, ar",
+" * save er sesh e duplicate row thakle extra gulo muche deya hoy.",
+" * v6: v5 er 'fix' ta bhul chilo — Apps Script er asol enum nam",
+" * RSA_SHA_256-i (Google er doc onujayi); RSASSA_... nam e kichu",
+" * nei, tai v5 eo eki error asto. Tai enum abar RSA_SHA_256, ar",
+" * private_key er literal \\n ke asol newline e bodle neya hoy",
+" * (Property te key double-escape hoye thakle sign fail korto —",
+" * v4 er asol karon sombhoboto etai chilo).",
+" * v5: JWT sign er algorithm er nam thik kora (RSASSA_PKCS1_V1_5_SHA256) —",
+" * v4 e bhul nam (RS_SHA_256) thakay push pathate giye",
+" * 'Invalid argument: algorithm' error asto, kono phone e jeto na.",
+" * v4: native app er phone theke FCM token save hoy ('token' action),",
+" * ar notun notice dile sob token e push jay (FCM HTTP v1).",
+" * Push er jonno Firebase service account er JSON ta Script Property te",
+" * rakhte hoy — property r nam: FCM_SERVICE_ACCOUNT_JSON.",
+" * Key kono din code er vitore likhbe na — sudhu Property te bosabe.",
+" * v3 theke: delete ekhon 'delete' AR 'del' — duita nam ei kaj kore, ar",
+" * get/ping reply te app marker ('satkhira-zoology-v1') ache, jate",
+" * app bujhte pare server notun.",
+" * v1 theke: phone WebView fetch POST kaj kore na, tai lekha jay",
+" * ?w= base64url(JSON) GET diye, ar pora jay ?cb= JSONP diye.",
+" * Server songe songe {ok:true} janiye dey callback er maddhome.",
+" * v8 theke: lekha kaj e Admin PIN (auth) lage — dekho ADMIN_SECRET.",
+" */",
+"",
+"// ---------- Admin lock (v8) ----------",
+"// Admin PIN er asol copy sudhu Script Property te thake:",
+"//   Property nam: ADMIN_SECRET",
+"//   (Apps Script editor > Project Settings > Script Properties —",
+"//   PIN ta hate bosate hoy; code e, Sheet e, ba app file e kokhono",
+"//   likhbe na.) Phone e PIN dile app seta prottek save/delete er",
+"//   sathe `auth` hisebe pathay, ar server ekhane miliye dekhe.",
+"var ADMIN_PROP_NAME = 'ADMIN_SECRET';",
+"",
+"function adminSecret_() {",
+"  try {",
+"    return String(PropertiesService.getScriptProperties()",
+"      .getProperty(ADMIN_PROP_NAME) || '');",
+"  } catch (e) {",
+"    return '';",
+"  }",
+"}",
+"",
+"// body.auth ki server er secret er sathe mile? Secret bosano na",
+"// thakle sob somoy false — mane lekha kaj bondho (fail-closed).",
+"function authed_(body) {",
+"  var secret = adminSecret_();",
+"  if (!secret) return false;",
+"  var got = String((body && body.auth) || '');",
+"  return got !== '' && got === secret;",
+"}",
+"",
+"function needAuth_() {",
+"  return { ok: false, error: 'unauthorized' };",
+"}",
+"",
+"// ---------- Sheet toiri / khuje neya ----------",
+"function getSheet_(name, headers) {",
+"  var ss = SpreadsheetApp.getActiveSpreadsheet();",
+"  var sh = ss.getSheetByName(name);",
+"  if (!sh) {",
+"    sh = ss.insertSheet(name);",
+"    sh.appendRow(headers);",
+"  }",
+"  return sh;",
+"}",
+"",
+"function dataSheet_() {",
+"  return getSheet_('Data', ['timestamp', 'id', 'kind',",
+"    'scope', 'title', 'type', 'content', 'date']);",
+"}",
+"function noticeSheet_() {",
+"  return getSheet_('Notice', ['timestamp', 'text']);",
+"}",
+"function updatesSheet_() {",
+"  return getSheet_('Updates', ['timestamp', 'message']);",
+"}",
+"function tokensSheet_() {",
+"  return getSheet_('Tokens', ['timestamp', 'token',",
+"    'package', 'last_seen']);",
+"}",
+"",
+"// Sheet er sob row object baniye neya",
+"function rows_(sh) {",
+"  var values = sh.getDataRange().getValues();",
+"  var head = values[0];",
+"  var out = [];",
+"  for (var i = 1; i < values.length; i++) {",
+"    var obj = {};",
+"    for (var j = 0; j < head.length; j++) {",
+"      obj[head[j]] = values[i][j];",
+"    }",
+"    out.push(obj);",
+"  }",
+"  return out;",
+"}",
+"",
+"function json_(obj) {",
+"  return ContentService",
+"    .createTextOutput(JSON.stringify(obj))",
+"    .setMimeType(ContentService.MimeType.JSON);",
+"}",
+"",
+"// JSONP reply: ?cb= thakle callback(JSON); na thakle plain JSON.",
+"// Callback nam sudhu safe akkhor diye hote hobe, nahole plain JSON.",
+"function respond_(obj, cb) {",
+"  var safe = (cb && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(String(cb)))",
+"    ? String(cb) : '';",
+"  if (safe) {",
+"    return ContentService",
+"      .createTextOutput(safe + '(' + JSON.stringify(obj) + ');')",
+"      .setMimeType(ContentService.MimeType.JAVASCRIPT);",
+"  }",
+"  return json_(obj);",
+"}",
+"",
+"function logUpdate_(message) {",
+"  updatesSheet_().appendRow([new Date(), message]);",
+"}",
+"",
+"// ---------- FCM push (Firebase Cloud Messaging, HTTP v1) ----------",
+"// Firebase project: (NOTUN kore banate hobe — 'Satkhira Zoology Department'.",
+"// Onno kono app er Firebase project / service account ekhane cholbe na.)",
+"// Service account er JSON ta Script Property te thake:",
+"//   Property nam: FCM_SERVICE_ACCOUNT_JSON",
+"//   (Apps Script editor > Project Settings > Script Properties —",
+"//   key ta hate bosate hoy; code e kokhono likhbe na.)",
+"var FCM_PROJECT_ID = ''; // NOTUN Firebase project er Project ID ekhane bosbe (parent step-e banano hobe).",
+"var FCM_PROP_NAME = 'FCM_SERVICE_ACCOUNT_JSON';",
+"var FCM_SCOPE = 'https://www.googleapis.com/auth/firebase.messaging';",
+"",
+"// base64url encode (JWT er jonno, '=' padding chara)",
+"function b64url_(objOrBytes) {",
+"  var bytes = (typeof objOrBytes === 'string')",
+"    ? Utilities.newBlob(objOrBytes).getBytes()",
+"    : objOrBytes;",
+"  return Utilities.base64EncodeWebSafe(bytes).replace(/=+$/, '');",
+"}",
+"",
+"// Service account diye signed JWT baniye OAuth token nao.",
+"// Cache e 55 min rakha hoy, jate prottek push e abar sign korte na hoy.",
+"// Fire ashe: {token: '...'} ba {error: '...'}",
+"function fcmAccessToken_() {",
+"  try {",
+"    var cached = CacheService.getScriptCache().get('fcm_access_token');",
+"    if (cached) return { token: cached };",
+"  } catch (e) { /* cache na thakle notun kore nao */ }",
+"",
+"  var prop = PropertiesService.getScriptProperties()",
+"    .getProperty(FCM_PROP_NAME);",
+"  if (!prop) {",
+"    return { error: 'FCM service account not configured' };",
+"  }",
+"  var sa;",
+"  try {",
+"    sa = JSON.parse(prop);",
+"  } catch (e) {",
+"    return { error: 'FCM service account JSON is invalid' };",
+"  }",
+"  if (!sa.client_email || !sa.private_key) {",
+"    return { error: 'FCM service account JSON is incomplete' };",
+"  }",
+"",
+"  // private_key te kokhono literal \\n (backslash + n) thake, asol",
+"  // newline na — Property te bosanor somoy double-escape hoye gele",
+"  // amon hoy. Sign korar age asol newline e bodle nao; age theke",
+"  // thik thakle ei bodol kichu kore na.",
+"  var key = String(sa.private_key).replace(/\\\\n/g, '\\n');",
+"",
+"  var now = Math.floor(Date.now() / 1000);",
+"  var unsigned = b64url_(JSON.stringify({ alg: 'RS256', typ: 'JWT' }))",
+"    + '.' + b64url_(JSON.stringify({",
+"      iss: sa.client_email,",
+"      scope: FCM_SCOPE,",
+"      aud: 'https://oauth2.googleapis.com/token',",
+"      exp: now + 3600,",
+"      iat: now",
+"    }));",
+"  var sig = Utilities.computeRsaSignature(",
+"    Utilities.RsaAlgorithm.RSA_SHA_256, unsigned, key);",
+"  var jwt = unsigned + '.' + b64url_(sig);",
+"",
+"  var resp = UrlFetchApp.fetch('https://oauth2.googleapis.com/token', {",
+"    method: 'post',",
+"    payload: {",
+"      grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',",
+"      assertion: jwt",
+"    },",
+"    muteHttpExceptions: true",
+"  });",
+"  var data;",
+"  try {",
+"    data = JSON.parse(resp.getContentText());",
+"  } catch (e) {",
+"    return { error: 'Could not get FCM access token' };",
+"  }",
+"  if (!data.access_token) {",
+"    return { error: 'Could not get FCM access token' };",
+"  }",
+"  try {",
+"    CacheService.getScriptCache()",
+"      .put('fcm_access_token', data.access_token, 3300);",
+"  } catch (e) { /* cache na holeo token ta use kora jabe */ }",
+"  return { token: data.access_token };",
+"}",
+"",
+"// Sob token e push pathao. Ekta token kharap holeo bakigulo te jabe.",
+"// Ar kaj kore na — amon token (UNREGISTERED) sheet theke muche dao.",
+"// Fire ashe: {ok:true, sent:N, failed:M}",
+"// ba: {ok:false, sent:0, failed:0, error:'...'}",
+"function sendPush_(title, body) {",
+"  title = String(title || 'Notun notice');",
+"  body = String(body || '');",
+"  var tokens = rows_(tokensSheet_())",
+"    .map(function (r) { return String(r.token || '').trim(); })",
+"    .filter(function (t) { return t !== ''; });",
+"  if (!tokens.length) {",
+"    return { ok: true, sent: 0, failed: 0 };",
+"  }",
+"  if (!FCM_PROJECT_ID) {",
+"    return { ok: false, sent: 0, failed: 0, error: 'FCM not configured yet — create a new Firebase project for this app first' };",
+"  }",
+"",
+"  var acc = fcmAccessToken_();",
+"  if (acc.error) {",
+"    return { ok: false, sent: 0, failed: 0, error: acc.error };",
+"  }",
+"",
+"  var sent = 0;",
+"  var failed = 0;",
+"  var dead = [];",
+"  var url = 'https://fcm.googleapis.com/v1/projects/'",
+"    + FCM_PROJECT_ID + '/messages:send';",
+"  for (var i = 0; i < tokens.length; i++) {",
+"    try {",
+"      var resp = UrlFetchApp.fetch(url, {",
+"        method: 'post',",
+"        contentType: 'application/json',",
+"        headers: { Authorization: 'Bearer ' + acc.token },",
+"        payload: JSON.stringify({",
+"          message: {",
+"            token: tokens[i],",
+"            notification: { title: title, body: body },",
+"            android: { priority: 'high' },",
+"            data: { click_action: 'OPEN_APP' }",
+"          }",
+"        }),",
+"        muteHttpExceptions: true",
+"      });",
+"      if (resp.getResponseCode() === 200) {",
+"        sent++;",
+"      } else {",
+"        failed++;",
+"        var txt = resp.getContentText() || '';",
+"        if (txt.indexOf('UNREGISTERED') !== -1) {",
+"          dead.push(tokens[i]);",
+"        }",
+"      }",
+"    } catch (e) {",
+"      failed++;",
+"    }",
+"  }",
+"",
+"  if (dead.length) {",
+"    removeTokens_(dead);",
+"  }",
+"  return { ok: true, sent: sent, failed: failed };",
+"}",
+"",
+"// Eki id r ekadhik row thakle prothom ta rekhe baki gulo muche dao",
+"function dedupeData_() {",
+"  var sh = dataSheet_();",
+"  var vals = sh.getDataRange().getValues();",
+"  var firstRow = {};",
+"  for (var i = 1; i < vals.length; i++) {",
+"    var id = String(vals[i][1] || '');",
+"    if (id && firstRow[id] === undefined) firstRow[id] = i + 1;",
+"  }",
+"  for (var d = vals.length - 1; d >= 1; d--) {",
+"    var id2 = String(vals[d][1] || '');",
+"    if (id2 && firstRow[id2] !== d + 1) {",
+"      sh.deleteRow(d + 1);",
+"    }",
+"  }",
+"}",
+"",
+"// Mrito token gulo Tokens sheet theke muche dao",
+"function removeTokens_(dead) {",
+"  var sh = tokensSheet_();",
+"  var vals = sh.getDataRange().getValues();",
+"  for (var d = vals.length - 1; d >= 1; d--) {",
+"    if (dead.indexOf(String(vals[d][1] || '')) !== -1) {",
+"      sh.deleteRow(d + 1);",
+"    }",
+"  }",
+"}",
+"",
+"// ---------- Lekha save korar asol kaj (doPost ar doGet dujonei use kore) ----------",
+"// body: {action:'save', notice, items:[...]}",
+"//    ba {action:'announce', message}",
+"//    ba {action:'delete' | 'del', id}  (ekta item muche fela)",
+"//    ba {action:'token', token, package}  (phone er FCM token save)",
+"//    ba {action:'testpush', title, body}  (sob token e test push)",
+"// Eki id age theke thakle notun row na likhe oi row tai update hoy,",
+"// tai edit korle duplicate hoy na, ar delete korle row muche jay.",
+"function writeBody_(body) {",
+"  body = body || {};",
+"  var action = body.action || 'save';",
+"",
+"  // Admin PIN check (v8 lock) — ?w= ba POST, dujonei ekhane ashe.",
+"  if (action === 'checkpin') {",
+"    return authed_(body)",
+"      ? { ok: true, checked: true, app: 'satkhira-zoology-v1' }",
+"      : needAuth_();",
+"  }",
+"  if (action === 'changesecret') {",
+"    if (!authed_(body)) return needAuth_();",
+"    var ns = String(body.newSecret || '').trim();",
+"    if (ns.length < 4) return { ok: false, error: 'New PIN too short' };",
+"    PropertiesService.getScriptProperties()",
+"      .setProperty(ADMIN_PROP_NAME, ns);",
+"    logUpdate_('🔑 Admin PIN bodlano hoyeche');",
+"    return { ok: true, changed: true };",
+"  }",
+"",
+"  if (action === 'announce') {",
+"    if (!authed_(body)) return needAuth_();",
+"    var msg = String(body.message || '');",
+"    if (!msg) return { ok: true };",
+"    var ups = rows_(updatesSheet_());",
+"    if (ups.length) {",
+"      var last = ups[ups.length - 1];",
+"      var lastTime = new Date(last.timestamp).getTime();",
+"      if (String(last.message || '') === msg &&",
+"          (new Date().getTime() - lastTime) < 120000) {",
+"        return { ok: true, duplicate: true };",
+"      }",
+"    }",
+"    logUpdate_(msg);",
+"    return { ok: true };",
+"  }",
+"",
+"  if (action === 'delete' || action === 'del') {",
+"    if (!authed_(body)) return needAuth_();",
+"    var delId = String(body.id || '');",
+"    if (!delId) return { ok: false, error: 'No id' };",
+"    var shDel = dataSheet_();",
+"    var vals = shDel.getDataRange().getValues();",
+"    // Eki id r ekadhik row thakle (age duplicate hoye gele) sob muche dao,",
+"    // na hole ekta row theke jeto ar item ta abar dekha jeto.",
+"    var removed = 0;",
+"    for (var d = vals.length - 1; d >= 1; d--) {",
+"      if (String(vals[d][1] || '') === delId) {",
+"        shDel.deleteRow(d + 1);",
+"        removed++;",
+"      }",
+"    }",
+"    if (removed) {",
+"      logUpdate_('🗑️ Ekti item muche fela hoyeche');",
+"      return { ok: true, deleted: true };",
+"    }",
+"    return { ok: true, deleted: false };",
+"  }",
+"",
+"  // Phone theke FCM token ashle Tokens sheet e rakho.",
+"  // Eki token age theke thakle last_seen update hoy, notun row hoy na.",
+"  if (action === 'token') {",
+"    var tok = String(body.token || '').trim();",
+"    if (!tok) return { ok: false, error: 'No token' };",
+"    var pkg = String(body.package || '');",
+"    var shTok = tokensSheet_();",
+"    var tvals = shTok.getDataRange().getValues();",
+"    for (var t = 1; t < tvals.length; t++) {",
+"      if (String(tvals[t][1] || '') === tok) {",
+"        shTok.getRange(t + 1, 4).setValue(new Date());",
+"        if (pkg) shTok.getRange(t + 1, 3).setValue(pkg);",
+"        return { ok: true, stored: true };",
+"      }",
+"    }",
+"    shTok.appendRow([new Date(), tok, pkg, new Date()]);",
+"    return { ok: true, stored: true };",
+"  }",
+"",
+"  // Admin theke test push: sob token e ekta choto notification",
+"  if (action === 'testpush') {",
+"    if (!authed_(body)) return needAuth_();",
+"    var pt = String(body.title || 'Test notification');",
+"    var pb = String(body.body || 'Push thik moto kaj korche');",
+"    return sendPush_(pt, pb);",
+"  }",
+"",
+"  if (action === 'save') {",
+"    // Lekha kaj — Admin PIN lage, SUDHU download record chara.",
+"    // Download record hote hole prottek item er kind AR type —",
+"    // duitai 'download' hote hobe; ekta item o onno rokom hole,",
+"    // ba notice field thakle, auth lagbei.",
+"    var needsAuth = false;",
+"    if (body.notice !== undefined && body.notice !== null",
+"        && String(body.notice) !== '') needsAuth = true;",
+"    var saveItems = body.items || [];",
+"    for (var ai = 0; ai < saveItems.length; ai++) {",
+"      var aIt = saveItems[ai] || {};",
+"      if (String(aIt.kind || '') !== 'download'",
+"          || String(aIt.type || '') !== 'download') {",
+"        needsAuth = true;",
+"        break;",
+"      }",
+"    }",
+"    if (needsAuth && !authed_(body)) return needAuth_();",
+"",
+"    var saved = 0;",
+"    var updated = 0;",
+"    // Notun notice ele push jabe — title/body ekhane joma rakho,",
+"    // save sesh hole ekbar pathabe (edit korle push jabe na)",
+"    var pushTitle = '';",
+"    var pushBody = '';",
+"",
+"    // Notice deya thakle Notice sheet e notun row",
+"    // (ager notice tai hole abar likhbo na)",
+"    if (body.notice !== undefined && body.notice !== null",
+"        && String(body.notice) !== '') {",
+"      var notices = rows_(noticeSheet_());",
+"      var latest = notices.length ?",
+"        String(notices[notices.length - 1].text || '') : '';",
+"      if (latest !== String(body.notice)) {",
+"        noticeSheet_().appendRow([new Date(), String(body.notice)]);",
+"        logUpdate_('📢 Notun notice deya hoyeche');",
+"        pushTitle = 'Notun notice';",
+"        pushBody = String(body.notice).substring(0, 100);",
+"      }",
+"    }",
+"",
+"    // Age theke thaka id gulo — kon row te ache ta soho",
+"    var sh = dataSheet_();",
+"    var existing = {};",
+"    var allRows = sh.getDataRange().getValues();",
+"    for (var r = 1; r < allRows.length; r++) {",
+"      if (allRows[r][1]) existing[String(allRows[r][1])] = r + 1;",
+"    }",
+"",
+"    var items = body.items || [];",
+"    for (var i = 0; i < items.length; i++) {",
+"      var it = items[i] || {};",
+"      var id = String(it.id || Utilities.getUuid());",
+"      var row = [",
+"        new Date(), id,",
+"        String(it.kind || ''), String(it.scope || ''),",
+"        String(it.title || ''), String(it.type || ''),",
+"        String(it.content || ''), String(it.date || '')",
+"      ];",
+"      if (existing[id]) {",
+"        // Edit: ager row tai bodle dao, duplicate hobe na",
+"        sh.getRange(existing[id], 1, 1, row.length).setValues([row]);",
+"        updated++;",
+"      } else {",
+"        sh.appendRow(row);",
+"        existing[id] = sh.getLastRow();",
+"        saved++;",
+"        // Notun content item hole push er jonno title/body nao.",
+"        // App item pathay type diye (kind chara), tai type BA kind —",
+"        // je kono ekta millei push hobe. Download record e kokhono",
+"        // push jabe na.",
+"        if (!pushTitle) {",
+"          var pk = String(it.kind || '');",
+"          var pty = String(it.type || '');",
+"          var pushable = (pk === 'notice' || pty === 'notice' ||",
+"            pk === 'routine' || pty === 'routine' ||",
+"            pk === 'assignment' || pty === 'assignment' ||",
+"            pk === 'result' || pty === 'result' ||",
+"            pk === 'material' || pty === 'material' ||",
+"            pk === 'book' || pty === 'book' || pty === 'pdfbook');",
+"          if (pushable) {",
+"            var details = '';",
+"            try {",
+"              var c = JSON.parse(String(it.content || '{}'));",
+"              details = String(c.details || c.body || c.text || '');",
+"            } catch (e) { /* content JSON na hole title tai body */ }",
+"            pushTitle = String(it.title || 'Notun notice');",
+"            pushBody = (details || String(it.title || ''))",
+"              .substring(0, 100);",
+"          }",
+"        }",
+"      }",
+"    }",
+"",
+"    // Eki id r duplicate row thakle extra gulo muche dao",
+"    // (prothom row tai notun — upsert otai update kore)",
+"    dedupeData_();",
+"",
+"    if (saved > 0) {",
+"      logUpdate_('🆕 ' + saved + ' ti notun item eseche');",
+"    }",
+"    if (updated > 0) {",
+"      logUpdate_('✏️ ' + updated + ' ti item update hoyeche');",
+"    }",
+"",
+"    // Push best-effort: save hoye geche, ekhon push pathao.",
+"    // Push na gele ba service account na thakleo save er",
+"    // reply noshto hobe na — vul hole chupchap chere dao.",
+"    if (pushTitle) {",
+"      try {",
+"        sendPush_(pushTitle, pushBody);",
+"      } catch (e) { /* push kokhono save noshto korbe na */ }",
+"    }",
+"",
+"    return { ok: true, saved: saved, updated: updated };",
+"  }",
+"",
+"  return { ok: false, error: 'Unknown action' };",
+"}",
+"",
+"// GET diye lekha: ?w= base64url(JSON) decode kore writeBody_ chalao",
+"function getWrite_(w) {",
+"  var text = String(w || '');",
+"  // base64url padding thik kore nao",
+"  text = text.replace(/-/g, '+').replace(/_/g, '/');",
+"  while (text.length % 4) text += '=';",
+"  var decoded = Utilities.newBlob(",
+"    Utilities.base64Decode(text)).getDataAsString();",
+"  var body = JSON.parse(decoded);",
+"  return writeBody_(body);",
+"}",
+"",
+"// ---------- Student app theke pora: doGet ----------",
+"// ?action=ping  -> {ok:true, app:'satkhira-zoology-v1'}",
+"// ?action=get   -> {ok:true, app:'satkhira-zoology-v1', notice, items, updates, tokens:N}",
+"// ?action=checkpin&auth=<PIN> -> mille {ok:true, checked:true}, na mille unauthorized",
+"// ?w=<base64url JSON> -> lekha save kore {ok:true, saved:N}",
+"// ?cb=<name> dile sob reply JSONP hoy: name({...});",
+"// kono param na dileo get hisebei kaj korbe.",
+"function doGet(e) {",
+"  try {",
+"    var params = (e && e.parameter) || {};",
+"    var cb = params.cb || '';",
+"",
+"    // GET diye lekha pathano hoyeche",
+"    if (params.w) {",
+"      return respond_(getWrite_(params.w), cb);",
+"    }",
+"",
+"    var action = params.action || 'get';",
+"",
+"    if (action === 'ping') {",
+"      return respond_({ ok: true, app: 'satkhira-zoology-v1' }, cb);",
+"    }",
+"",
+"    // Admin PIN check — app theke: ?action=checkpin&auth=<PIN>",
+"    // Mille {ok:true, checked:true}, na mille unauthorized.",
+"    if (action === 'checkpin') {",
+"      return respond_(authed_({ auth: params.auth || '' })",
+"        ? { ok: true, checked: true, app: 'satkhira-zoology-v1' }",
+"        : needAuth_(), cb);",
+"    }",
+"",
+"    // Latest notice (Notice sheet er sesh row)",
+"    var notices = rows_(noticeSheet_());",
+"    var notice = '';",
+"    if (notices.length) {",
+"      notice = String(notices[notices.length - 1].text || '');",
+"    }",
+"",
+"    // Sob item",
+"    var items = rows_(dataSheet_()).map(function (r) {",
+"      return {",
+"        id: String(r.id || ''),",
+"        kind: String(r.kind || ''),",
+"        scope: String(r.scope || ''),",
+"        title: String(r.title || ''),",
+"        type: String(r.type || ''),",
+"        content: String(r.content || ''),",
+"        date: String(r.date || '')",
+"      };",
+"    });",
+"",
+"    // Latest 50 update khobor",
+"    var updates = rows_(updatesSheet_()).slice(-50).reverse()",
+"      .map(function (r) {",
+"        return { timestamp: String(r.timestamp || ''),",
+"                 message: String(r.message || '') };",
+"      });",
+"",
+"    // Koyta phone e push jabe — sudhu sonkha, token kokhono na",
+"    var tokenCount = rows_(tokensSheet_()).length;",
+"",
+"    return respond_({ ok: true, app: 'satkhira-zoology-v1',",
+"                      notice: notice,",
+"                      items: items, updates: updates,",
+"                      tokens: tokenCount }, cb);",
+"  } catch (err) {",
+"    var cb2 = (e && e.parameter && e.parameter.cb) || '';",
+"    return respond_({ ok: false, error: String(err) }, cb2);",
+"  }",
+"}",
+"",
+"// ---------- Admin app theke pathano: doPost ----------",
+"// action=save     -> {auth, notice, items:[...]} save kore (auth na mille unauthorized;",
+"//                    sudhu download record — kind AR type duitai 'download' — auth charai chole)",
+"// action=announce -> {auth, message} Updates e log kore",
+"// action=delete   -> {auth, id} row muche fele ('del' nam eo chole)",
+"// action=token    -> {token, package} Tokens sheet e save kore (khola — phone er token)",
+"// action=testpush -> {auth, title, body} sob token e test push pathay",
+"// action=checkpin -> {auth} mille {ok:true, checked:true}",
+"// action=changesecret -> {auth: purono PIN, newSecret: notun PIN} server er PIN bodlay",
+"function doPost(e) {",
+"  try {",
+"    var body = {};",
+"    if (e && e.postData && e.postData.contents) {",
+"      body = JSON.parse(e.postData.contents);",
+"    }",
+"    return json_(writeBody_(body));",
+"  } catch (err) {",
+"    return json_({ ok: false, error: String(err) });",
+"  }",
+"}"
+].join('\n');
+
+/* ================= downloads & import ================= */
+function downloadFile(name, text, mime){
+  var blob = new Blob([text], { type: mime || 'text/html;charset=utf-8' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a'); a.href = url; a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 600);
+}
+function visibleItems(){ return items.filter(function(i){ return tombstones.indexOf(i.id) === -1; }); }
+function bannerDataUrl(){
+  /* No banner photo in this app — plain navy banner, nothing to re-inline. */
+  return null;
+}
+function buildFullAppHtml(){
+  // Temporarily reset the live DOM to a clean first-open state, serialize, then restore.
+  var dyn = document.getElementById('view-dynamic');
+  var home = document.getElementById('view-home');
+  var splash = document.getElementById('splash');
+  var pin = document.getElementById('pinOverlay');
+  var viewer = document.getElementById('viewer');
+  var warn = document.getElementById('bootWarn');
+  var saved = { dynHtml: dyn.innerHTML, dynDisp: dyn.style.display, dynCls: dyn.className,
+    homeDisp: home.style.display, splashCls: splash.className, splashDisp: splash.style.display,
+    pinCls: pin.className, viewerCls: viewer.className, warnDisp: warn.style.display,
+    navOn: (document.querySelector('.nav-btn.on') || {}).id || '' };
+  dyn.innerHTML = ''; dyn.style.display = 'none'; dyn.className = 'hidden';
+  home.style.display = 'block';
+  splash.className = ''; splash.style.display = 'flex';
+  pin.className = 'overlay'; viewer.className = ''; warn.style.display = 'none';
+  setNav('home');
+  var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+  dyn.innerHTML = saved.dynHtml; dyn.style.display = saved.dynDisp; dyn.className = saved.dynCls;
+  home.style.display = saved.homeDisp;
+  splash.className = saved.splashCls; splash.style.display = saved.splashDisp;
+  pin.className = saved.pinCls; viewer.className = saved.viewerCls; warn.style.display = saved.warnDisp;
+  setNav(saved.navOn ? saved.navOn.replace('nav-','') : 'home');
+  var data = { items: visibleItems(), api: apiUrl };
+  var json = JSON.stringify(data).replace(/<\//g, '<\\/');
+  html = html.replace('window.SZD_BAKED = null;', 'window.SZD_BAKED = ' + json + ';');
+  html = html.replace(/<div id="toast"[\s\S]*?<\/div>/, '<div id="toast" role="status"></div>');
+  /* No banner photo in this app — plain navy banner, nothing to re-inline. */
+  return html;
+}
+function downloadFullApp(){
+  logDownload('full');
+  showToast('Preparing the full app file…');
+  setTimeout(function(){ downloadFile('index.html', buildFullAppHtml()); showToast('✅ Full app downloaded — one index.html with everything inside'); }, 60);
+}
+function downloadUpdateFile(){
+  logDownload('update');
+  var json = JSON.stringify({ items: visibleItems(), api: apiUrl, ts: Date.now() }).replace(/<\//g, '<\\/');
+  var html = '<!DOCTYPE html>\n<html><head><meta charset="utf-8"><title>Satkhira Government College — Update File</title></head><body>' +
+    '<h2>Satkhira Government College — Zoology Live App update file</h2>' +
+    '<p>This file only updates an app that is already installed. Open the app, go to Home → <b>Import Update File</b>, and choose this file.</p>' +
+    '<script>window.SZD_UPDATE = ' + json + '; /*__SZD_UPDATE__*/</' + 'script></body></html>';
+  downloadFile('satkhira-zoology-department-update.html', html);
+  showToast('✅ Update file downloaded — share it with students to import');
+}
+function mergeIncoming(list, srcApi){
+  var byId = {};
+  items.forEach(function(i){ byId[i.id] = i; });
+  var added = 0;
+  (list || []).forEach(function(n){
+    if (!n || !n.id || tombstones.indexOf(n.id) !== -1) return;
+    if (n.type === 'download') return; // stats records never become content
+    if (!byId[n.id]){ items.push(n); byId[n.id] = n; added++; }
+  });
+  saveItems();
+  if (srcApi && !apiUrl){ apiUrl = srcApi; store.set(K.api, srcApi); }
+  return added;
+}
+function handleImportFile(file, progEl){
+  if (!file) return;
+  progEl.style.display = 'block'; progEl.textContent = 'Reading update file…';
+  var reader = new FileReader();
+  reader.onload = function(){
+    var text = String(reader.result);
+    var m = text.match(/window\.SZD_(?:UPDATE|BAKED)\s*=\s*(\{[\s\S]*?\});/);
+    if (!m){ progEl.textContent = '❌ That file has no app update inside it. Choose the update file shared by the admin.'; return; }
+    try {
+      var data = JSON.parse(m[1]);
+      var n = mergeIncoming(data.items || [], data.api || '');
+      progEl.textContent = n ? ('✅ Update imported — ' + n + ' new item' + (n > 1 ? 's' : '') + ' added.') : '✅ File read — everything in it is already in your app.';
+      renderHomeBits();
+      if (apiUrl) syncNow(true);
+    } catch(e){ progEl.textContent = '❌ Could not read that update file.'; }
+  };
+  reader.onerror = function(){ progEl.textContent = '❌ Could not open that file. Tap the box and try again.'; };
+  reader.readAsText(file);
+}
+/* v11: the Home "Import Update File" card is gone — the app is online now,
+   so students get everything automatically every 30 seconds. */
+
+/* ================= boot ================= */
+(function boot(){
+  var av = document.getElementById('appVerTxt');
+  if (av) av.textContent = 'Zoology Live App • App version: ' + APP_VERSION;
+  // baked data from a downloaded full-app file
+  if (window.SZD_BAKED && Array.isArray(window.SZD_BAKED.items)){
+    mergeIncoming(window.SZD_BAKED.items, window.SZD_BAKED.api || '');
+    items.forEach(function(i){ if (window.SZD_BAKED.items.some(function(b){ return b.id === i.id; })) i.synced = true; });
+    saveItems();
+  }
+  renderHomeBits();
+  if (apiUrl) syncNow(true);
+  setTimeout(function(){
+    if (window.__szdHideSplash) window.__szdHideSplash();
+    else {
+      var s = document.getElementById('splash');
+      s.classList.add('gone');
+      setTimeout(function(){ s.style.display = 'none'; }, 550);
+    }
+  }, 2100);
+  window.__SZD_BOOTED = true;
+})();
+</script>
+<script>
+/* Boot watchdog — if the main app scripts did not run in this viewer (common in
+   built-in file previewers on phones), lift the splash anyway and show a clear
+   message instead of a silent dead screen. */
+setTimeout(function(){
+  if (!window.__SZD_BOOTED){
+    if (window.__szdHideSplash) window.__szdHideSplash();
+    var bar = document.getElementById('bootWarn');
+    if (bar) bar.style.display = 'block';
+  }
+}, 4600);
+</script>
+</body>
+</html>
