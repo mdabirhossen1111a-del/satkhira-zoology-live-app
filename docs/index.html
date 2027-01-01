@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Satkhira Zoology Department Live App — Satkhira Government College</title>
+<meta name="description" content="Notices, class routine, assignments, results, study materials, PDF books and more — Zoology Department, Satkhira Government College, all in one app.">
+<link rel="icon" href="assets/logo.jpg">
+<style>
+:root{--navy:#0a2e73;--navy2:#123a8a;--gold:#f59e0b;--gold2:#fbbf24;--green:#0e7a4a;--ink:#14213d;--muted:#5b6b84;--bg:#f4f7fc;--card:#ffffff;--line:#e3eaf6}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+a{text-decoration:none;color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:50;background:rgba(10,46,115,.94);backdrop-filter:blur(8px);color:#fff}
+.nav{display:flex;align-items:center;gap:12px;padding:10px 0}
+.nav img{width:42px;height:42px;border-radius:12px;object-fit:cover;background:#fff}
+.nav b{font-size:1rem;line-height:1.25}
+.nav small{display:block;color:var(--gold2);font-style:italic;font-weight:600}
+.nav .links{margin-left:auto;display:flex;gap:18px;font-size:.95rem}
+.nav .links a{opacity:.92}.nav .links a:hover{opacity:1;color:var(--gold2)}
+.hero{background:linear-gradient(140deg,#071d4d 0%,var(--navy) 45%,var(--green) 115%);color:#fff;padding:56px 0 64px;text-align:center;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;inset:auto -20% -55% -20%;height:70%;background:radial-gradient(ellipse at center,rgba(245,158,11,.35),transparent 65%)}
+.hero .wrap{position:relative;z-index:1}
+.hero img.logo{width:132px;height:132px;border-radius:30px;object-fit:cover;background:#fff;box-shadow:0 18px 44px rgba(0,0,0,.4);border:3px solid rgba(255,255,255,.35)}
+.hero h1{font-size:clamp(1.7rem,5vw,2.7rem);line-height:1.25;margin:20px 0 6px}
+.hero .college{font-size:clamp(1.05rem,3vw,1.3rem);color:#dbe7ff}
+.hero .dept{color:var(--gold2);font-style:italic;font-weight:700;font-size:clamp(1rem,2.6vw,1.2rem)}
+.hero p.tag{max-width:640px;margin:16px auto 0;color:#e8efff}
+.btns{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 30px;border-radius:999px;font-weight:800;font-size:1.05rem;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn-download{background:linear-gradient(135deg,var(--gold),#f97316);color:#fff;box-shadow:0 12px 30px rgba(245,158,11,.45)}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1.5px solid rgba(255,255,255,.55)}
+.hero .note{margin-top:16px;font-size:.92rem;color:#c9d9f7}
+section{padding:56px 0}
+h2.title{text-align:center;font-size:clamp(1.4rem,3.6vw,2rem);color:var(--navy)}
+p.sub{text-align:center;color:var(--muted);max-width:620px;margin:8px auto 34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px;box-shadow:0 6px 20px rgba(10,46,115,.06);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(10,46,115,.13)}
+.card .ico{width:56px;height:56px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;margin-bottom:14px}
+.card h3{color:var(--navy);font-size:1.12rem;margin-bottom:6px}
+.card p{color:var(--muted);font-size:.96rem}
+.shots{display:flex;gap:18px;overflow-x:auto;padding:6px 4px 18px;scroll-snap-type:x mandatory}
+.shots figure{flex:0 0 auto;width:min(240px,72vw);scroll-snap-align:center;text-align:center}
+.shots img{width:100%;border-radius:22px;border:1px solid var(--line);box-shadow:0 14px 34px rgba(10,46,115,.16)}
+.shots figcaption{margin-top:10px;font-weight:700;color:var(--navy)}
+.highlight{background:linear-gradient(135deg,#fff7e6,#eafaf2);border:1.5px solid #f5d9a0;border-radius:24px;padding:30px 26px;display:grid;grid-template-columns:1fr;gap:10px}
+.highlight h3{color:var(--navy);font-size:1.3rem}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;counter-reset:step}
+.step{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 20px;position:relative}
+.step::before{counter-increment:step;content:counter(step);position:absolute;top:-16px;left:20px;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--green));color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.step h3{color:var(--navy);margin:8px 0 6px}
+.step p{color:var(--muted);font-size:.96rem}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 20px;margin-bottom:12px}
+summary{font-weight:800;color:var(--navy);cursor:pointer}
+details p{color:var(--muted);margin-top:8px}
+.cta{background:linear-gradient(140deg,#071d4d,var(--navy) 55%,var(--green));color:#fff;text-align:center;border-radius:28px;padding:44px 24px}
+.cta h2{font-size:clamp(1.4rem,3.6vw,2rem)}
+.cta p{color:#dbe7ff;margin:10px auto 24px;max-width:560px}
+footer{background:#071d4d;color:#c9d9f7;padding:36px 0;text-align:center}
+footer .credit{color:#fff;font-weight:800;font-size:1.05rem}
+footer a{color:var(--gold2);font-weight:700}
+footer .small{font-size:.9rem;margin-top:8px}
+@media(max-width:640px){.nav .links{display:none}section{padding:42px 0}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <img src="assets/logo.jpg" alt="Zoology Department logo">
+    <div><b>Satkhira Zoology Live App</b><small>Department of Zoology</small></div>
+    <nav class="links">
+      <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#install">Install</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <img class="logo" src="assets/logo.jpg" alt="Satkhira Zoology Department logo">
+    <h1>Satkhira Zoology Department<br>Live App</h1>
+    <div class="college">Satkhira Government College</div>
+    <div class="dept">Department of Zoology</div>
+    <p class="tag">Notice, class routine, assignment, result, study materials, PDF book — বিভাগের সবকিছু এখন এক app-এই। নতুন post এলেই notification পেয়ে যাবে।</p>
+    <div class="btns">
+      <a class="btn btn-download" href="https://github.com/mdabirhossen1111a-del/satkhira-zoology-live-app/releases/download/v1.0/Satkhira-Zoology-Live-App-v1.apk">⬇️ Download APK</a>
+      <a class="btn btn-ghost" href="https://apkpure.com/p/com.satkhira.zoology.live">APKPure থেকে নাও</a>
+    </div>
+    <p class="note">Android phone-এর জন্য • সম্পূর্ণ ফ্রি • কোনো login লাগবে না</p>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2 class="title">App-এ যা যা আছে ✨</h2>
+    <p class="sub">৯টা module, সবকিছু সাজানো — student-দের প্রতিদিনের দরকারি সব তথ্য এক জায়গায়।</p>
+    <div class="grid">
+      <div class="card"><div class="ico" style="background:#e0ebff">📢</div><h3>Notices</h3><p>বিভাগের সব notice ছবি ও PDF সহ। নতুন notice এলেই notification, না-দেখা notice-এ লাল badge।</p></div>
+      <div class="card"><div class="ico" style="background:#e3f6ec">🗓️</div><h3>Class Routine</h3><p>বড় poster আকারে routine, সাথে দিন অনুযায়ী class-এর তালিকা। আজকের class Home-এই দেখা যায়।</p></div>
+      <div class="card"><div class="ico" style="background:#fff1d6">📝</div><h3>Assignments</h3><p>Assignment-এর বিষয়, deadline আর বিস্তারিত — ছবি/PDF সহ, কিছুই মিস হবে না।</p></div>
+      <div class="card"><div class="ico" style="background:#ffe7ef">🏆</div><h3>Results</h3><p>Honours, HSC, SSC, বৃত্তি ও Diploma — ৫টা official result site app-এর ভিতরেই। আর <b>admit card-এর ছবি দিলেই result বের করে সুন্দর করে সাজিয়ে শুধু তোমার phone-এই</b> পাঠিয়ে দেওয়া হয়!</p></div>
+      <div class="card"><div class="ico" style="background:#ece5ff">📚</div><h3>Study Materials</h3><p>Note, syllabus আর পড়ার material — ছবি ও PDF দেখা, download আর share করা যায়।</p></div>
+      <div class="card"><div class="ico" style="background:#e0f7fa">💬</div><h3>Messenger</h3><p>Class-এর সবার সাথে group chat, reply সহ। Login ছাড়াই, message নিজে নিজে ২ দিনে মুছে যায়।</p></div>
+      <div class="card"><div class="ico" style="background:#ffe9e0">📕</div><h3>PDF Books</h3><p>বইয়ের cover সহ PDF book — app-এর ভিতরেই পড়া যায়, download-ও করা যায়।</p></div>
+      <div class="card"><div class="ico" style="background:#e8f5e9">🔗</div><h3>Useful Links</h3><p>দরকারি সব website-এর link এক জায়গায় সাজানো।</p></div>
+      <div class="card"><div class="ico" style="background:#f1f5f9">⚙️</div><h3>Settings</h3><p>Dark Mode, Theme, App Update — সব নিজের মতো করে সাজিয়ে নাও।</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="highlight">
+      <h3>📸 Admit Card-এর ছবি দিলেই Result!</h3>
+      <p>Results-এ গিয়ে admit card বা roll/registration আছে এমন যেকোনো ছবি দাও — result বের করে নাম, GPA, সব subject-এর grade সুন্দর করে সাজিয়ে <b>শুধু তোমার phone-এই</b> পাঠিয়ে দেওয়া হবে, নিচে official website-এর link সহ। Result তৈরি হলে notification-ও পাবে, Results-এ লাল badge-ও দেখাবে।</p>
+    </div>
+  </div>
+</section>
+
+<section id="screenshots" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="title">App-টা দেখতে কেমন 📱</h2>
+    <p class="sub">পাশে সরিয়ে সব screen দেখো।</p>
+    <div class="shots">
+      <figure><img src="assets/screen-home.jpg" alt="Home screen"><figcaption>Home</figcaption></figure>
+      <figure><img src="assets/screen-results.jpg" alt="Results screen"><figcaption>Results</figcaption></figure>
+      <figure><img src="assets/screen-materials.jpg" alt="Study Materials screen"><figcaption>Study Materials</figcaption></figure>
+      <figure><img src="assets/screen-routine.jpg" alt="Class Routine screen"><figcaption>Class Routine</figcaption></figure>
+      <figure><img src="assets/screen-messenger.jpg" alt="Messenger screen"><figcaption>Messenger</figcaption></figure>
+      <figure><img src="assets/screen-theme.jpg" alt="Theme screen"><figcaption>20 Themes</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2 class="title">আরও যা যা পাবে 🎨</h2>
+    <p class="sub">ছোট ছোট যত্ন, যাতে app-টা ব্যবহার করতে ভালো লাগে।</p>
+    <div class="grid">
+      <div class="card"><div class="ico" style="background:#ffe7ef">🎨</div><h3>20 Colour Themes</h3><p>২০টা রঙের theme, এমনকি নিজের ছবি দিয়েও theme বানানো যায় — প্রতিটা phone-এ আলাদা করে মনে থাকে।</p></div>
+      <div class="card"><div class="ico" style="background:#ece5ff">🌙</div><h3>Dark Mode</h3><p>রাতে চোখের আরামের জন্য Dark Mode, theme-এর সাথেই কাজ করে।</p></div>
+      <div class="card"><div class="ico" style="background:#e3f6ec">🦌</div><h3>Push Notification</h3><p>নতুন notice/material এলেই wildlife logo সহ সুন্দর notification — tap করলেই সরাসরি সেই post।</p></div>
+      <div class="card"><div class="ico" style="background:#e0ebff">🔄</div><h3>In-App Update</h3><p>নতুন version এলে app-এর ভিতরেই popup আসবে — Download &amp; Install চাপলেই update। Settings থেকেও App Update করা যায়।</p></div>
+      <div class="card"><div class="ico" style="background:#fff1d6">🖼️</div><h3>Photo Viewer</h3><p>ছবি মাঝখানে বড় করে দেখা, হাত দিয়ে সরানো, double-tap ও দুই আঙুলে zoom।</p></div>
+      <div class="card"><div class="ico" style="background:#ffe9e0">🔴</div><h3>Badge</h3><p>কোন module-এ নতুন কিছু এলে লাল badge দেখাবে — খুললেই মুছে যাবে, কিছু মিস হবে না।</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="install" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="title">কীভাবে install করবে ⬇️</h2>
+    <p class="sub">মাত্র কয়েকটা সহজ ধাপ।</p>
+    <div class="steps">
+      <div class="step"><h3>Download করো</h3><p>উপরের <b>Download APK</b> button চেপে app-টা নামিয়ে নাও।</p></div>
+      <div class="step"><h3>Install করো</h3><p>Download হওয়া file-টা খুলে Install চাপো। Phone জিজ্ঞেস করলে "Allow" দিয়ে দাও।</p></div>
+      <div class="step"><h3>App খোলো</h3><p>প্রথমবার খুললেই সব notice, routine, material নিজে নিজে চলে আসবে। Notification-এর Allow দিয়ে দাও।</p></div>
+      <div class="step"><h3>Update রাখো</h3><p>নতুন version এলে app-এই popup আসবে। অথবা <b>Settings → App Update</b> চেপে যেকোনো সময় update নাও।</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="title">সাধারণ প্রশ্ন ❓</h2>
+    <p class="sub"></p>
+    <details><summary>Install হচ্ছে না কেন?</summary><p>আগের পুরোনো version থাকলে আগে সেটা <b>uninstall</b> করে তারপর নতুনটা install করো। তোমার কোনো তথ্য হারাবে না — সব post server থেকে আবার চলে আসবে।</p></details>
+    <details><summary>App-টা কি ফ্রি? Login লাগবে?</summary><p>সম্পূর্ণ ফ্রি, student-দের কোনো login লাগবে না। শুধু admin post করতে পারে, সবাই দেখতে ও Messenger-এ message করতে পারে।</p></details>
+    <details><summary>Result ছবি দিয়ে কীভাবে পাবো?</summary><p>Results module-এ গিয়ে "📸 ছবি দাও" button চেপে admit card-এর ছবি দাও। Result বের করে সুন্দর করে সাজিয়ে শুধু তোমার phone-এই পাঠিয়ে দেওয়া হবে — সাধারণত ৫–১০ মিনিট লাগে।</p></details>
+    <details><summary>Notification আসছে না কেন?</summary><p>Phone-এর Settings-এ গিয়ে এই app-এর notification Allow করা আছে কিনা দেখো, আর app-টা একবার খুলে নাও।</p></details>
+    <details><summary>আমার তথ্য কি নিরাপদ?</summary><p>হ্যাঁ। বিস্তারিত জানতে <a href="https://github.com/mdabirhossen1111a-del/satkhira-zoology-live-app/blob/main/privacy-policy.html" style="color:var(--navy);font-weight:700">Privacy Policy</a> দেখো।</p></details>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="cta">
+      <h2>এখনই download করো 🎉</h2>
+      <p>Zoology Department-এর সব notice, routine, result আর study material — সবসময় তোমার phone-এ।</p>
+      <div class="btns" style="margin-top:0">
+        <a class="btn btn-download" href="https://github.com/mdabirhossen1111a-del/satkhira-zoology-live-app/releases/download/v1.0/Satkhira-Zoology-Live-App-v1.apk">⬇️ Download APK</a>
+        <a class="btn btn-ghost" href="https://github.com/mdabirhossen1111a-del/satkhira-zoology-live-app/releases/latest">সব version দেখো</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="credit">Designed &amp; Developed by Abir</div>
+    <div>Made by <b style="color:#fff">Md Abir Hossen</b> • <a href="https://www.facebook.com/mdabirhossen03">Facebook</a></div>
+    <div class="small">Satkhira Government College • Department of Zoology<br>
+    <a href="https://github.com/mdabirhossen1111a-del/satkhira-zoology-live-app/blob/main/privacy-policy.html">Privacy Policy</a> •
+    <a href="https://apkpure.com/p/com.satkhira.zoology.live">APKPure</a></div>
+  </div>
+</footer>
+
+</body>
+</html>
